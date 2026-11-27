@@ -38,9 +38,13 @@ class TestReproducibilidad(unittest.TestCase):
         self.assertEqual(resumen["recursos_m7_m8"]["total_ejecuciones"], 203)
         self.assertEqual(resumen["recursos_m7_m8"]["creditos_totales"], 7080.02)
         self.assertEqual(resumen["recursos_m7_m8"]["horas_totales"], 47.14)
+        self.assertEqual(resumen["recursos_m7_m8"]["u1_u2_fallidas"]["horas"], 5.85)
         self.assertEqual(resumen["subagentes"]["total_subagentes"], 117)
+        self.assertEqual(resumen["subagentes"]["ventanas_delegacion"]["total_h"], 32.45)
+        self.assertEqual(resumen["subagentes"]["ventanas_delegacion"]["mediana_min"], 5.62)
         self.assertEqual(resumen["subagentes"]["herramientas_total"], 7341)
         self.assertEqual(resumen["subagentes"]["llamadas_api_total"], 4057)
+        self.assertEqual(resumen["subagentes"]["llamadas_api_por_subagente"]["mediana"], 26)
         self.assertEqual(resumen["subagentes"]["autocompactaciones_subagentes"]["pct_proyectado"], 80.17)
 
     def test_auditar_sanitizacion_exit_cero(self) -> None:

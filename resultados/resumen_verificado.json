@@ -13,7 +13,12 @@
     },
     "creditos_totales": 7080.02,
     "horas_totales": 47.14,
-    "bloques_tabla_a3": {
+    "u1_u2_fallidas": {
+      "ejecuciones": 2,
+      "creditos": 1282.53,
+      "horas": 5.85
+    },
+    "bloques_tabla_a4": {
       "U1_U2": {
         "ejecuciones": 65,
         "creditos": 4020.44,
@@ -136,6 +141,92 @@
         "claude-sonnet-5.5": 14
       }
     },
+    "esfuerzo_focal": {
+      "U1_U2": {
+        "high": 36,
+        "low": 3,
+        "medium": 5
+      },
+      "cambio_OTLP": {
+        "medium": 27,
+        "low": 1,
+        "high": 20
+      }
+    },
+    "ventanas_delegacion": {
+      "total_h": 32.45,
+      "mediana_min": 5.62,
+      "por_cohorte": {
+        "U1_U2": {
+          "horas": 12.15,
+          "mediana_min": 6.46
+        },
+        "cambio_OTLP": {
+          "horas": 18.67,
+          "mediana_min": 11.22
+        },
+        "resto": {
+          "horas": 1.63,
+          "mediana_min": 3.7
+        }
+      }
+    },
+    "tabla_a5_por_rol": {
+      "dev": {
+        "subagentes": 63,
+        "modelos": {
+          "claude-opus-5.5": 21,
+          "claude-sonnet-5.5": 15,
+          "claude-haiku-5.5": 27
+        },
+        "herramientas": 5810,
+        "llamadas_api": 3327,
+        "ventana_h": 29.19,
+        "mediana_min": 15.9
+      },
+      "reviewer": {
+        "subagentes": 44,
+        "modelos": {
+          "claude-opus-5.5": 35,
+          "claude-sonnet-5.5": 8,
+          "claude-haiku-5.5": 1
+        },
+        "herramientas": 1310,
+        "llamadas_api": 691,
+        "ventana_h": 2.82,
+        "mediana_min": 3.68
+      },
+      "product": {
+        "subagentes": 6,
+        "modelos": {
+          "claude-opus-5.5": 6
+        },
+        "herramientas": 126,
+        "llamadas_api": 16,
+        "ventana_h": 0.19,
+        "mediana_min": 1.67
+      },
+      "composer": {
+        "subagentes": 3,
+        "modelos": {
+          "claude-opus-5.5": 3
+        },
+        "herramientas": 71,
+        "llamadas_api": 7,
+        "ventana_h": 0.14,
+        "mediana_min": 1.93
+      },
+      "architect": {
+        "subagentes": 1,
+        "modelos": {
+          "claude-haiku-5.5": 1
+        },
+        "herramientas": 24,
+        "llamadas_api": 16,
+        "ventana_h": 0.11,
+        "mediana_min": 6.58
+      }
+    },
     "herramientas_total": 7341,
     "herramientas_totales_con_conductor": 10938,
     "herramientas_por_cohorte": {
@@ -156,6 +247,11 @@
     },
     "kiro_log_cobertura": 103,
     "llamadas_api_total": 4057,
+    "llamadas_api_por_subagente": {
+      "mediana": 26,
+      "minimo": 1,
+      "maximo": 292
+    },
     "llamadas_api_por_cohorte": {
       "U1_U2": 2011,
       "resto": 231,
@@ -176,7 +272,7 @@
     }
   },
   "auditoria_m1_m2_m4": {
-    "tabla_a2": {
+    "tabla_a3": {
       "bloqueos_plan_aprobado": 9,
       "bloqueos_review_freeze": 29,
       "aprobaciones_compuertas": 18,

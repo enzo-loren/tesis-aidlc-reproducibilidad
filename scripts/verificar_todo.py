@@ -4,8 +4,8 @@
 Valida:
 1. Integridad criptográfica (SHA-256 y número de filas) de cada tabla en datos/ contra
    datos/MANIFIESTO-SHA256.json.
-2. Recálculo completo de todas las métricas (M1-M9), tablas del informe (5.1, 5.2, A.2,
-   A.3, A.4), desglose de los 117 subagentes, 14 denegaciones, 4.057 llamadas API en
+2. Recálculo completo de todas las métricas (M1-M9), tablas del informe (5.1, 5.2 y A.1-A.6),
+   desglose por episodio y rol de los 117 subagentes, 14 denegaciones, 4.057 llamadas API en
    kiro.log, 1 auto-compactación al 80,17 %, 11 ejecuciones sin crédito y prueba de
    sensibilidad de las 42 ejecuciones auxiliares.
 3. Escritura de resultados/resumen_verificado.json con todos los agregados verificados.
@@ -100,7 +100,7 @@ def verificar_ejecuciones_y_recursos(
     assert r2(tot_cr) == 7080.02, f"Total créditos esperado 7080.02, obtenido {r2(tot_cr)}"
     assert r2(tot_h) == 47.14, f"Total horas esperado 47.14, obtenido {r2(tot_h)}"
 
-    # Bloques Tabla A.3
+    # Bloques Tabla A.4
     u12 = [r for r in ejecuciones if r["cohorte"] == "U1_U2"]
     otlp = [r for r in ejecuciones if r["cohorte"] == "cambio_OTLP"]
     resto = [r for r in ejecuciones if r["cohorte"] == "resto"]
@@ -163,6 +163,7 @@ def verificar_ejecuciones_y_recursos(
     u12_can = [r for r in u12 if r["motivo_cierre"] == "cancelled"]
     assert (len(u12_norm), len(u12_err), len(u12_can)) == (59, 2, 4)
     assert r2(suma_cr(u12_err)) == 1282.53
+    assert r2(suma_h(u12_err)) == 5.85, f"Horas fallidas U1/U2 esperadas 5.85, obtenidas {r2(suma_h(u12_err))}"
     assert r2(suma_cr(u12_can)) == 1.88
     assert r2(suma_cr(u12_norm)) == 2736.03
 
@@ -217,7 +218,8 @@ def verificar_ejecuciones_y_recursos(
         "causas_sin_credito": dict(causas_sin_cr),
         "creditos_totales": r2(tot_cr),
         "horas_totales": r2(tot_h),
-        "bloques_tabla_a3": {
+        "u1_u2_fallidas": {"ejecuciones": len(u12_err), "creditos": r2(suma_cr(u12_err)), "horas": r2(suma_h(u12_err))},
+        "bloques_tabla_a4": {
             "U1_U2": {"ejecuciones": len(u12), "creditos": r2(suma_cr(u12)), "horas": r2(suma_h(u12))},
             "cambio_OTLP_total": {"ejecuciones": len(otlp), "creditos": r2(suma_cr(otlp)), "horas": r2(suma_h(otlp))},
             "cambio_OTLP_preparacion_revision": {"ejecuciones": len(prep), "creditos": r2(suma_cr(prep)), "horas": r2(suma_h(prep))},
@@ -331,6 +333,60 @@ def verificar_subagentes(
     assert int(median(payloads)) == 532603
     assert max(payloads) == 2244959
 
+    api_por_sub = [int(r["llamadas_api_kiro_log"]) for r in con_log]
+    assert int(median(api_por_sub)) == 26
+    assert min(api_por_sub) == 1 and max(api_por_sub) == 292
+
+    # Esfuerzo en episodios focales (nota de Tabla A.5)
+    esfuerzo_por_coh = defaultdict(Counter)
+    for r in subagentes:
+        esfuerzo_por_coh[r["cohorte"]][r["effort_level"]] += 1
+    assert esfuerzo_por_coh["U1_U2"] == Counter({"high": 36, "medium": 5, "low": 3})
+    assert esfuerzo_por_coh["cambio_OTLP"] == Counter({"medium": 27, "high": 20, "low": 1})
+
+    # Ventanas de delegación globales y por episodio (Tabla A.5 Parte A)
+    ventanas_todas = [Decimal(r["ventana_s"]) for r in subagentes]
+    vent_tot_h = r2(sum(ventanas_todas) / Decimal("3600"))
+    vent_med_min = r2(Decimal(str(median([float(x) for x in ventanas_todas]))) / Decimal("60"))
+    assert vent_tot_h == 32.45 and vent_med_min == 5.62
+
+    vent_coh_esperadas = {"U1_U2": (12.15, 6.46), "cambio_OTLP": (18.67, 11.22), "resto": (1.63, 3.70)}
+    ventanas_por_cohorte = {}
+    for coh, (h_esp, m_esp) in vent_coh_esperadas.items():
+        vs = [Decimal(r["ventana_s"]) for r in subagentes if r["cohorte"] == coh]
+        vh = r2(sum(vs) / Decimal("3600"))
+        vm = r2(Decimal(str(median([float(x) for x in vs]))) / Decimal("60"))
+        assert (vh, vm) == (h_esp, m_esp), f"Ventana {coh}: esperado {(h_esp, m_esp)}, obtenido {(vh, vm)}"
+        ventanas_por_cohorte[coh] = {"horas": vh, "mediana_min": vm}
+
+    # Desglose por rol (Tabla A.5 Parte B)
+    roles_esperados = {
+        "dev": (63, {"claude-opus-5.5": 21, "claude-sonnet-5.5": 15, "claude-haiku-5.5": 27}, 5810, 3327, 29.19, 15.90),
+        "reviewer": (44, {"claude-opus-5.5": 35, "claude-sonnet-5.5": 8, "claude-haiku-5.5": 1}, 1310, 691, 2.82, 3.68),
+        "product": (6, {"claude-opus-5.5": 6}, 126, 16, 0.19, 1.67),
+        "composer": (3, {"claude-opus-5.5": 3}, 71, 7, 0.14, 1.93),
+        "architect": (1, {"claude-haiku-5.5": 1}, 24, 16, 0.11, 6.58),
+    }
+    por_rol = {}
+    for rol, (n_esp, mod_esp, herr_esp, api_esp, vh_esp, vm_esp) in roles_esperados.items():
+        filas_rol = [r for r in subagentes if r["rol"] == rol]
+        assert len(filas_rol) == n_esp
+        assert Counter(r["modelo_real"] for r in filas_rol) == Counter(mod_esp)
+        assert sum(int(r["herramientas_total"]) for r in filas_rol) == herr_esp
+        assert sum(int(r["llamadas_api_kiro_log"]) for r in filas_rol if r["llamadas_api_kiro_log"] != "na") == api_esp
+        vs = [Decimal(r["ventana_s"]) for r in filas_rol]
+        vh = r2(sum(vs) / Decimal("3600"))
+        vm = r2(Decimal(str(median([float(x) for x in vs]))) / Decimal("60"))
+        assert (vh, vm) == (vh_esp, vm_esp), f"Rol {rol}: esperado {(vh_esp, vm_esp)}, obtenido {(vh, vm)}"
+        por_rol[rol] = {
+            "subagentes": n_esp,
+            "modelos": dict(mod_esp),
+            "herramientas": herr_esp,
+            "llamadas_api": api_esp,
+            "ventana_h": vh,
+            "mediana_min": vm,
+        }
+
     compactaciones = [r for r in subagentes if r["autocompactacion"] == "si"]
     assert len(compactaciones) == 1
     assert int(compactaciones[0]["ordinal_padre"]) == 65
@@ -341,6 +397,16 @@ def verificar_subagentes(
         "estados": dict(estados),
         "modelos_total": dict(modelos_total),
         "modelos_por_cohorte": {k: dict(v) for k, v in modelos_por_cohorte.items()},
+        "esfuerzo_focal": {
+            "U1_U2": dict(esfuerzo_por_coh["U1_U2"]),
+            "cambio_OTLP": dict(esfuerzo_por_coh["cambio_OTLP"]),
+        },
+        "ventanas_delegacion": {
+            "total_h": vent_tot_h,
+            "mediana_min": vent_med_min,
+            "por_cohorte": ventanas_por_cohorte,
+        },
+        "tabla_a5_por_rol": por_rol,
         "herramientas_total": h_tot,
         "herramientas_totales_con_conductor": h_tot + sum(int(r["n_herramientas_conductor"]) for r in ejecuciones),
         "herramientas_por_cohorte": dict(h_por_coh),
@@ -353,6 +419,7 @@ def verificar_subagentes(
         "denegaciones_por_categoria": dict(cats_den),
         "kiro_log_cobertura": len(con_log),
         "llamadas_api_total": api_tot,
+        "llamadas_api_por_subagente": {"mediana": int(median(api_por_sub)), "minimo": min(api_por_sub), "maximo": max(api_por_sub)},
         "llamadas_api_por_cohorte": dict(api_por_coh),
         "pct_llamadas_api_subagentes_focal": {"U1_U2": pct_api_sub_u12, "cambio_OTLP": pct_api_sub_otlp},
         "payload_pico_chars": {"mediana": int(median(payloads)), "maximo": max(payloads)},
@@ -405,7 +472,7 @@ def verificar_auditoria_y_revisiones(
     assert ready_con_major_act == 30
 
     return {
-        "tabla_a2": dict(por_grupo),
+        "tabla_a3": dict(por_grupo),
         "revisiones_m4": {
             "total": len(revisiones),
             "READY": len(ready),

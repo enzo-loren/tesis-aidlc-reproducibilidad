@@ -1,6 +1,6 @@
 # Matriz 1-a-1 de cifras del informe frente a tablas verificables
 
-Esta matriz conecta cada cifra cuantitativa principal reportada en el Capítulo 5 (`05-resultados-discusion.tex`) y en el Anexo A (`anexo-b-instrumento.tex`: Tablas A.1–A.6) con su tabla TSV en `datos/`, el filtro o fórmula exacta y el valor verificado por `scripts/verificar_todo.py`.
+Esta matriz conecta cada cifra cuantitativa principal reportada en el Capítulo 5 y en el Anexo A (Tablas A.1–A.6) del informe con su tabla TSV en `datos/`, el filtro o fórmula exacta y el valor verificado por `scripts/verificar_todo.py`.
 
 ## 1. Controles, cambios y revisiones (M1, M2, M4 y M5 — Tabla A.3 y §5.1.1–§5.1.3)
 
@@ -43,7 +43,7 @@ Esta matriz conecta cada cifra cuantitativa principal reportada en el Capítulo 
 | Tabla A.4 | Subbloque OTLP: Retorno a U3 | `ejecuciones.tsv` | `bloque_cambio == "retorno_u3"` | `3` ejec., `25,04` cr, `0,08` h |
 | §5.1.4 / Tabla A.4 | Otras actividades del período observado (y % proceso) | `ejecuciones.tsv` | `cohorte == "resto"` | `61` ejec., `1.238,52` cr (`75,7 %` proceso), `4,19` h |
 | Tabla A.4 nota | Finalidad global: construcción y pruebas / gestión del proceso / auxiliares | `ejecuciones.tsv` | `groupby(finalidad_m7)` sobre créditos registrados | `61,5 %` (`39`), `37,7 %` (`122`), `0,8 %` (`42`; `57,12` cr) |
-| §5.1.4 / Tabla A.4 | U1/U2: 2 fallidas, 4 canceladas, 59 cierres normales (% proceso bruto / normal) | `ejecuciones.tsv` | `cohorte == "U1_U2"` por `motivo_cierre` y `finalidad_m7` | `1.282,53` cr / `1,88` cr / `2.736,03` cr; `23,2 %` bruto / `34,1 %` normal (`933,96` cr) |
+| §5.1.4 / Tabla A.4 | U1/U2: 2 fallidas (`5,85 h`), 4 canceladas, 59 cierres normales (% proceso bruto / normal) | `ejecuciones.tsv` | `cohorte == "U1_U2"` por `motivo_cierre` y `finalidad_m7` | `1.282,53` cr (`5,85 h`) / `1,88` cr / `2.736,03` cr; `23,2 %` bruto / `34,1 %` normal (`933,96` cr) |
 | §5.1.4 / Fig. 5.7 | Gestión del proceso en cambio OTLP | `ejecuciones.tsv` | `cohorte == "cambio_OTLP"` y `finalidad_m7 == "gestion_proceso"` | `798,16` cr (`43,8 %`) |
 | §5.1.4 | Peso de subagentes en los 2 episodios focales (`142` ejec.) | `ejecuciones.tsv` | `cohorte in {U1_U2, cambio_OTLP}` y `n_subagentes > 0` | `45 / 142` (`31,7 %` ejec.) → `84,7 %` créditos |
 | §5.1.4 | Ejecuciones donde los revisores fueron los únicos subagentes | `ejecuciones.tsv` + `subagentes.tsv` | Padres con conjunto de roles `== {"reviewer"}` | `31` ejec., `1.652,16` cr (`23,3 %` total) |
@@ -57,6 +57,9 @@ Esta matriz conecta cada cifra cuantitativa principal reportada en el Capítulo 
 | Cobertura de subagentes | 117 subagentes (111 `success`, 6 `error`) | `subagentes.tsv` | `count()`, `groupby(estado)` | `117` (`111` / `6`) |
 | Modelos reales ejecutados (total) | 65 Opus 5.5, 29 Haiku 5.5, 23 Sonnet 5.5 | `subagentes.tsv` | `groupby(modelo_real)` | `65` / `29` / `23` |
 | Modelos reales por cohorte | U1/U2 (44): 33/8/3; OTLP (48): 12/14/22; Resto (25): 20/1/4 (Opus/Sonnet/Haiku) | `subagentes.tsv` | `groupby(cohorte, modelo_real)` | `44` / `48` / `25` |
+| Esfuerzo en episodios focales | U1/U2: 36 `high`, 5 `medium`, 3 `low`; OTLP: 27 `medium`, 20 `high`, 1 `low` | `subagentes.tsv` | `groupby(cohorte, effort_level)` | `36/5/3` y `27/20/1` |
+| Desglose por rol (Tabla A.5-B) | `dev` 63, `reviewer` 44, `product` 6, `composer` 3, `architect` 1 | `subagentes.tsv` | `groupby(rol)` (modelos, herramientas, API, ventanas) | `63 / 44 / 6 / 3 / 1` |
+| Ventanas de delegación | Total `32,45 h` (mediana `5,62 min`); U1/U2 `12,15 h` (`6,46 min`), OTLP `18,67 h` (`11,22 min`), Resto `1,63 h` (`3,70 min`) | `subagentes.tsv` | `sum(ventana_s)/3600`, `median(ventana_s)/60` | `32,45 h` / `5,62 min` |
 | Herramientas ejecutadas | 7.341 en subagentes (3.857 U1/U2, 2.685 OTLP, 799 resto) + 3.597 conductor = 10.938 | `subagentes.tsv` + `ejecuciones.tsv` | `sum(herramientas_total)` + `sum(n_herramientas_conductor)` | `7.341` + `3.597` = `10.938` |
 | Denegaciones en subagentes | 14 totales: 9 `aidlc engine *`, 3 advertencia 2.º plano, 2 error parseo shell | `subagentes-denegaciones.tsv` | `groupby(categoria_denegacion)` | `14` (`9` / `3` / `2`) |
 | Llamadas API LLM en `kiro.log` | 103/117 subagentes = 4.057 llamadas (2.011 U1/U2 [72,1 %], 1.815 OTLP [71,7 %], 231 resto) | `subagentes.tsv` + `ejecuciones.tsv` | `llamadas_api_kiro_log != "na"`, proporción frente a `llamadas_api_conductor` | `4.057` (`72,1 %` U1/U2; `71,7 %` OTLP) |
