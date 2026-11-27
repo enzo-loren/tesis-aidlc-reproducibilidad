@@ -2,8 +2,6 @@
 
 Este documento especifica las reglas de codificación aplicadas a las métricas que requieren clasificación analítica o cotejo semántico en el estudio de caso (**M3**, **M6** y **M7**), pre-etiquetadas con apoyo del modelo **GPT Sol 5.6** y auditadas mediante recodificación humana a ciegas, junto con el análisis de sensibilidad de las 42 ejecuciones auxiliares y dos ejemplos de frontera sanitizados por métrica.
 
-> **Nota sobre numeración:** en el trabajo de análisis interno previo a la consolidación del informe, M6 correspondía a las etiquetas históricas M7 (reanudación) y M9 (cierres con trabajo pendiente), y M7 correspondía a la etiqueta histórica M11 (actividad/créditos). Las tablas de este repositorio adoptan la numeración definitiva del informe (Anexo A, Tabla A.1).
-
 ---
 
 ## 1. M3 — Fidelidad de registro de instrucciones (`datos/fidelidad-m3.tsv`)
