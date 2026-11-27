@@ -1,0 +1,14 @@
+reanudacion_idx	episodio	sesion_idx	ordinal_inicio	etapa_previa	unidad_previa	categoria_tabla_5_1	situacion_esperada
+R01	U1_U2	S03	27	functional-design	sin_unidad_asignada	etapa_y_unidad_esperadas	si
+R02	U1_U2	S04	32	code-generation	u1-s0-esqueleto	etapa_y_unidad_esperadas	si
+R03	U1_U2	S05	43	code-generation	u1-s0-esqueleto	sin_respuesta	no
+R04	U1_U2	S06	44	code-generation	u1-s0-esqueleto	etapa_y_unidad_esperadas	si
+R05	U1_U2	S08	62	functional-design	u2-s0-fundacion	etapa_y_unidad_esperadas	si
+R06	U1_U2	S10	77	code-generation	u1-s0-esqueleto	inicio_de_otra_unidad	no
+R07	U1_U2	S12	82	functional-design	u3-s1-ver_tras_park_u2	desvio_u2_a_u3_tras_park	no
+R08	cambio_OTLP	S21	140	contract-design	global	etapa_diseno_esperada	si
+R09	cambio_OTLP	S23	167	functional-design	u13-s0-otlp	etapa_diseno_esperada	si
+R10	cambio_OTLP	S26	186	functional-design	u13-s0-otlp	etapa_diseno_esperada	si
+R11	cambio_OTLP	S27	189	code-generation	u13-s0-otlp	paso_exacto_codigo	si
+R12	cambio_OTLP	S28	194	code-generation	u13-s0-otlp	paso_exacto_codigo	si
+R13	cambio_OTLP	S29	201	functional-design	u9-b0-agente	desvio_u13_a_u9_redirigido_u3	no

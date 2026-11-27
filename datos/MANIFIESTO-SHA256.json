@@ -1,0 +1,61 @@
+{
+  "version": "1.0.0",
+  "descripcion": "Huellas SHA-256 y conteo de filas de las tablas sanitizadas del estudio de caso AI-DLC v2.11.2 / Kiro CLI 2.35.1",
+  "archivos": {
+    "contexto-m9-lecturas-5min.tsv": {
+      "sha256": "484082ba344813cf7f7f2e7f286a3d2545d5abecc8e8db4eb6facc505abca221",
+      "bytes": 249,
+      "filas": 4
+    },
+    "contexto-m9-sesiones.tsv": {
+      "sha256": "bdc34ef4d7067d61832dfde083601b1ea79d0e13ffe96bb8c1f1aa09e1fa3f85",
+      "bytes": 1921,
+      "filas": 29
+    },
+    "continuidad-m6-cierres.tsv": {
+      "sha256": "f4ff0fe5fcc0bd3a644d67ee9cb88fb48271c13048ad90461497f1dbf119a872",
+      "bytes": 7719,
+      "filas": 111
+    },
+    "continuidad-m6-reanudaciones.tsv": {
+      "sha256": "9f3ed1b7cafe2692151661ce1dac44efb94fce27c3f64d54322f1a3c97f3551c",
+      "bytes": 1125,
+      "filas": 13
+    },
+    "controles-auditoria.tsv": {
+      "sha256": "0541ce9065dda876ddff2bb604c1b99cba9d0ede709434dabf63f9ca885bd255",
+      "bytes": 2398,
+      "filas": 18
+    },
+    "ejecuciones-sin-credito.tsv": {
+      "sha256": "1892a7a58d3b36b3acd3f7a8bc2d98e59e6d1b4f60ad0f32982ffa744553be29",
+      "bytes": 679,
+      "filas": 11
+    },
+    "ejecuciones.tsv": {
+      "sha256": "83d25a905fa1fbd8afe65cbbbf1325436a5701193762f18fc07a4f4c519c0a01",
+      "bytes": 19698,
+      "filas": 203
+    },
+    "fidelidad-m3.tsv": {
+      "sha256": "d56d87db3f3229051d4e871a31a6010d415cbbe531684a094206cf6f5ab6ebb2",
+      "bytes": 6365,
+      "filas": 58
+    },
+    "revisiones-m4.tsv": {
+      "sha256": "6153cc5e3d15cb3f8e279720935d57c03fe1aa6dc929507f2b8e6b872316d081",
+      "bytes": 4125,
+      "filas": 44
+    },
+    "subagentes-denegaciones.tsv": {
+      "sha256": "621c415e77681e4b312323b36ffea766620d937a74b9218920f3b60025dff956",
+      "bytes": 1899,
+      "filas": 14
+    },
+    "subagentes.tsv": {
+      "sha256": "3ed42621619b56fd0ce6e6adc1ea386e0a7248d651841988b77ae973b76b4954",
+      "bytes": 14110,
+      "filas": 117
+    }
+  }
+}

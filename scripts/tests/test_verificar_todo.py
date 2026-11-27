@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Pruebas unitarias de integridad, reproducibilidad y sanitización del repositorio."""
+from __future__ import annotations
+
+import csv
+import json
+import py_compile
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent.parent
+DATOS = RAIZ / "datos"
+SCRIPTS = RAIZ / "scripts"
+INSTRUMENTO = RAIZ / "instrumento"
+RESULTADOS = RAIZ / "resultados"
+
+
+def leer_tsv(nombre: str) -> list[dict[str, str]]:
+    with open(DATOS / nombre, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+class TestReproducibilidad(unittest.TestCase):
+    def test_verificar_todo_exit_cero_y_resumen(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS / "verificar_todo.py")],
+            cwd=str(RAIZ),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
+        resumen_path = RESULTADOS / "resumen_verificado.json"
+        self.assertTrue(resumen_path.exists())
+        resumen = json.loads(resumen_path.read_text(encoding="utf-8"))
+        self.assertEqual(resumen["recursos_m7_m8"]["total_ejecuciones"], 203)
+        self.assertEqual(resumen["recursos_m7_m8"]["creditos_totales"], 7080.02)
+        self.assertEqual(resumen["recursos_m7_m8"]["horas_totales"], 47.14)
+        self.assertEqual(resumen["subagentes"]["total_subagentes"], 117)
+        self.assertEqual(resumen["subagentes"]["herramientas_total"], 7341)
+        self.assertEqual(resumen["subagentes"]["llamadas_api_total"], 4057)
+        self.assertEqual(resumen["subagentes"]["autocompactaciones_subagentes"]["pct_proyectado"], 80.17)
+
+    def test_auditar_sanitizacion_exit_cero(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS / "auditar_sanitizacion.py")],
+            cwd=str(RAIZ),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
+
+    def test_integridad_referencial_entre_tablas(self) -> None:
+        ejec = leer_tsv("ejecuciones.tsv")
+        subs = leer_tsv("subagentes.tsv")
+        dens = leer_tsv("subagentes-denegaciones.tsv")
+        m9_ses = leer_tsv("contexto-m9-sesiones.tsv")
+        sin_cr = leer_tsv("ejecuciones-sin-credito.tsv")
+        rean = leer_tsv("continuidad-m6-reanudaciones.tsv")
+        cierres = leer_tsv("continuidad-m6-cierres.tsv")
+
+        ordinales = {int(r["ordinal"]) for r in ejec}
+        self.assertEqual(ordinales, set(range(1, 204)))
+
+        sesiones_validas = {r["sesion_idx"] for r in m9_ses}
+        self.assertEqual(len(sesiones_validas), 29)
+        self.assertTrue({r["sesion_idx"] for r in ejec}.issubset(sesiones_validas))
+        self.assertTrue({r["sesion_idx"] for r in rean}.issubset(sesiones_validas))
+
+        sub_ids = {r["sub_idx"] for r in subs}
+        self.assertEqual(len(sub_ids), 117)
+        for s in subs:
+            self.assertIn(int(s["ordinal_padre"]), ordinales)
+        for d in dens:
+            self.assertIn(d["sub_idx"], sub_ids)
+            self.assertIn(int(d["ordinal_padre"]), ordinales)
+
+        # La suma de subagentes por padre en subagentes.tsv coincide fila a fila con ejecuciones.tsv
+        conteo_por_padre: dict[int, int] = {}
+        for s in subs:
+            op = int(s["ordinal_padre"])
+            conteo_por_padre[op] = conteo_por_padre.get(op, 0) + 1
+        for r in ejec:
+            o = int(r["ordinal"])
+            self.assertEqual(int(r["n_subagentes"]), conteo_por_padre.get(o, 0), msg=f"Ordinal {o}")
+
+        # Las 11 filas sin crédito coinciden exactamente
+        self.assertEqual(
+            {int(r["ordinal"]) for r in sin_cr},
+            {int(r["ordinal"]) for r in ejec if r["estado_creditos"] != "registrado"},
+        )
+
+        # Todos los ordinales de cierre y reanudación existen en ejecuciones.tsv
+        for r in rean:
+            self.assertIn(int(r["ordinal_inicio"]), ordinales)
+        for r in cierres:
+            self.assertIn(int(r["ordinal_cierre"]), ordinales)
+
+    def test_instrumento_compila_y_sin_caso_fijo(self) -> None:
+        for script in ("registrar.py", "recolectar.py"):
+            ruta = INSTRUMENTO / script
+            self.assertTrue(ruta.exists())
+            py_compile.compile(str(ruta), doraise=True)
+            contenido = ruta.read_text(encoding="utf-8")
+            self.assertNotIn("CASO_POR_DEFECTO", contenido)
+            self.assertNotIn("/home/", contenido)
+
+        # registrar.py sin --caso ni MEDICION_CASO debe terminar silenciosamente con 0
+        proc = subprocess.run(
+            [sys.executable, str(INSTRUMENTO / "registrar.py"), "stop"],
+            input="{}",
+            capture_output=True,
+            text=True,
+            env={"PATH": ""},
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout, "")
+        self.assertEqual(proc.stderr, "")
+
+
+if __name__ == "__main__":
+    unittest.main()

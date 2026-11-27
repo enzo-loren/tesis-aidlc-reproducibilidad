@@ -1,0 +1,19 @@
+metrica	grupo_tabla_a2	evento_auditoria	subcategoria	descripcion	registros
+M1	bloqueos_plan_aprobado	PLAN_APPROVAL_BLOCKED	escrituras_bloqueadas	Bloqueos PreToolUse por falta de plan aprobado: escrituras o ediciones directas	3
+M1	bloqueos_plan_aprobado	PLAN_APPROVAL_BLOCKED	delegaciones_bloqueadas	Bloqueos PreToolUse por falta de plan aprobado: delegaciones al agente desarrollador	6
+M1	bloqueos_review_freeze	REVIEW_FREEZE_BLOCKED	review_freeze_u1	Bloqueos PreToolUse por review-freeze en U1	29
+M1	aprobaciones_compuertas	GATE_APPROVED	gate_approved_total	Aprobaciones de compuertas (GATE_APPROVED)	18
+M1	devoluciones_compuertas	GATE_REJECTED	request_changes_humanos	Devoluciones en compuertas (GATE_REJECTED): Request Changes humanos	8
+M1	devoluciones_compuertas	GATE_REJECTED	redo_u1	Devoluciones en compuertas (GATE_REJECTED): Redo en U1	2
+M1	devoluciones_compuertas	GATE_REJECTED	salto_u3	Devoluciones en compuertas (GATE_REJECTED): salto (jump) en U3	1
+M1	guardas_cedidas	GUARD_STOOD_ASIDE	permiso_puntual_u1_grant	Guardas cedidas (GUARD_STOOD_ASIDE): permiso puntual por turno humano (authority=grant)	11
+M1	guardas_cedidas	GUARD_STOOD_ASIDE	politica_relaxed_review_freeze	Guardas cedidas (GUARD_STOOD_ASIDE): politica relaxed en review-freeze	61
+M1	guardas_cedidas	GUARD_STOOD_ASIDE	politica_relaxed_plan_approval	Guardas cedidas (GUARD_STOOD_ASIDE): politica relaxed en plan-approval	46
+M2	cambios_aceptados_relaxed	CHANGE_ACCEPTED	change_accepted_total	Eventos CHANGE_ACCEPTED bajo politica relaxed	4
+M1	sensores_advisory	SENSOR_PASSED	sensores_aprobados	Disparos de sensores informativos (advisory) aprobados	260
+M1	sensores_advisory	SENSOR_FAILED	alertas_trazabilidad	Disparos de sensores informativos (advisory) con alerta de trazabilidad	8
+M1	sensores_advisory	SENSOR_FAILED	alertas_fuentes	Disparos de sensores informativos (advisory) con alerta de fuentes (claim-sources)	1
+M4	informes_revisores	REVIEW_COMPLETED	veredicto_ready	Informes de agentes revisores con veredicto READY	38
+M4	informes_revisores	REVIEW_COMPLETED	veredicto_not_ready	Informes de agentes revisores con veredicto NOT-READY	6
+M2	invalidaciones_otlp	STAGE_JUMPED	documentos_invalidados_sha256	Documentos invalidados por vigencia SHA-256 al retornar a requisitos (cambio OTLP)	23
+M5	reactivaciones_flujo	WORKFLOW_UNPARKED	reactivaciones_tras_pausa	Reactivaciones del flujo tras una pausa (WORKFLOW_UNPARKED)	13

@@ -1,0 +1,64 @@
+Licencia dual del repositorio `tesis-aidlc-reproducibilidad`
+=============================================================
+
+Copyright (c) 2026 Enzo Francesco Loren Figueroa
+
+Este repositorio se distribuye bajo un esquema de licencia dual según el tipo de artefacto:
+
+1. Código fuente y scripts (`scripts/`, `instrumento/`, `.github/`): Licencia MIT.
+2. Datos sanitizados, tablas derivadas y documentación (`datos/`, `docs/`, `guia/`,
+   `resultados/`, `README.md`): Licencia Creative Commons Attribution 4.0 International
+   (CC BY 4.0).
+
+-------------------------------------------------------------------------------
+PARTE A — LICENCIA MIT (para código y scripts)
+-------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Enzo Francesco Loren Figueroa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+PARTE B — CREATIVE COMMONS ATTRIBUTION 4.0 INTERNATIONAL (CC BY 4.0)
+(para datos sanitizados, tablas derivadas y documentación)
+-------------------------------------------------------------------------------
+
+Los conjuntos de datos sanitizados en `datos/`, los resultados verificados en
+`resultados/` y la documentación técnica y metodológica en `docs/`, `guia/` y
+`README.md` se distribuyen bajo la licencia Creative Commons Atribución 4.0
+Internacional (CC BY 4.0).
+
+Usted es libre de:
+- Compartir: copiar y redistribuir el material en cualquier medio o formato.
+- Adaptar: remezclar, transformar y construir a partir del material para
+  cualquier propósito, incluso comercialmente.
+
+Bajo los siguientes términos:
+- Atribución: debe dar crédito de manera adecuada, brindar un enlace a la
+  licencia e indicar si se han realizado cambios. Puede hacerlo en cualquier
+  forma razonable, pero no de forma tal que sugiera que cuenta con el apoyo
+  del licenciante o que este apoya el uso que hace.
+- Sin restricciones adicionales: no puede aplicar términos legales ni medidas
+  tecnológicas que restrinjan legalmente a otros a hacer cualquier uso
+  permitido por la licencia.
+
+Texto legal completo: https://creativecommons.org/licenses/by/4.0/legalcode
+Resumen legible:      https://creativecommons.org/licenses/by/4.0/deed.es

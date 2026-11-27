@@ -1,0 +1,59 @@
+registro_idx	episodio	evento_auditoria	etapa	unidad	origen	incluido_m3	resultado_m3	codigo_categoria
+M3_01	U1_U2	Question Answered	functional-design	u1-s0-esqueleto	humano	si	concordante	M3_LITERAL
+M3_02	U1_U2	Question Answered	nfr-requirements	u1-s0-esqueleto	humano	si	concordante	M3_LITERAL_PARCIAL
+M3_03	U1_U2	Question Answered	nfr-requirements	u1-s0-esqueleto	humano	si	concordante	M3_LITERAL
+M3_04	U1_U2	Plan Approval Recorded	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_05	U1_U2	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_06	U1_U2	Plan Approval Recorded	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_07	U1_U2	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_LITERAL_PARCIAL
+M3_08	U1_U2	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_09	U1_U2	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_10	U1_U2	Gate Rejected	code-generation	u1-s0-esqueleto	automatico_redo	no	excluido_automatico	M3_EXCLUIDO_AUTOMATICO
+M3_11	U1_U2	Plan Approval Recorded	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_12	U1_U2	Plan Approval Recorded	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_13	U1_U2	Plan Approval Recorded	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_14	U1_U2	Plan Approval Recorded	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_15	U1_U2	Gate Rejected	code-generation	u1-s0-esqueleto	automatico_redo	no	excluido_automatico	M3_EXCLUIDO_AUTOMATICO
+M3_16	U1_U2	Plan Approval Recorded	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_17	U1_U2	Gate Approved	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_18	U1_U2	Question Answered	functional-design	u2-s0-fundacion	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_19	U1_U2	Question Answered	functional-design	u2-s0-fundacion	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_20	U1_U2	Plan Approval Recorded	code-generation	u2-s0-fundacion	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_21	U1_U2	Gate Approved	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_22	U1_U2	Gate Approved	code-generation	u2-s0-fundacion	automatico_autonomo	no	excluido_automatico	M3_EXCLUIDO_AUTOMATICO
+M3_23	U1_U2	Gate Approved	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_24	U1_U2	Gate Approved	code-generation	u2-s0-fundacion	automatico_autonomo	no	excluido_automatico	M3_EXCLUIDO_AUTOMATICO
+M3_25	cambio_OTLP	Question Answered	code-generation	u3-s1-ver	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_26	cambio_OTLP	Question Answered	requirements-analysis	global	humano	si	concordante	M3_MIXTA_OPCION_RESTRICCION
+M3_27	cambio_OTLP	Gate Approved	requirements-analysis	global	humano	si	concordante	M3_LITERAL
+M3_28	cambio_OTLP	Gate Approved	domain-design	global	humano	si	concordante	M3_LITERAL
+M3_29	cambio_OTLP	Gate Approved	units-generation	global	humano	si	concordante	M3_LITERAL
+M3_30	cambio_OTLP	Gate Approved	contract-design	global	humano	si	concordante	M3_LITERAL_COMPUESTO
+M3_31	cambio_OTLP	Question Answered	functional-design	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_32	cambio_OTLP	Question Answered	nfr-requirements	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_33	cambio_OTLP	Plan Approval Recorded	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_34	cambio_OTLP	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_35	cambio_OTLP	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_36	cambio_OTLP	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_EQUIVALENCIA_TEXTUAL
+M3_37	cambio_OTLP	Gate Approved	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_LITERAL
+M3_38	cambio_OTLP	Plan Approval Recorded	code-generation	u2-s0-fundacion	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_39	cambio_OTLP	Gate Approved	code-generation	u2-s0-fundacion	automatico_autonomo	no	excluido_automatico	M3_EXCLUIDO_AUTOMATICO
+M3_40	cambio_OTLP	Question Answered	functional-design	u13-s0-otlp	humano	si	concordante	M3_RESPUESTA_AFIRMATIVA
+M3_41	cambio_OTLP	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_42	cambio_OTLP	Question Answered	functional-design	global	humano	si	concordante	M3_OPCIONES_INEQUIVOCAS
+M3_43	cambio_OTLP	Question Answered	code-generation	global	humano	si	anomalo_indeterminado	M3_ANOMALIA_MENSAJE_ABIERTO
+M3_44	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_PARAFRASIS_FIEL
+M3_45	cambio_OTLP	Question Answered	functional-design	u13-s0-otlp	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_46	cambio_OTLP	Question Answered	functional-design	u13-s0-otlp	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_47	cambio_OTLP	Plan Approval Recorded	code-generation	u13-s0-otlp	humano	si	concordante	M3_APROBACION_NORMALIZADA
+M3_48	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_49	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_LITERAL_NORMALIZADA
+M3_50	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_LITERAL_NORMALIZADA
+M3_51	cambio_OTLP	Question Answered	code-generation	global	humano	si	anomalo_indeterminado	M3_ANOMALIA_ETIQUETAS_CRUZADAS
+M3_52	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCIONES_INEQUIVOCAS
+M3_53	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_54	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_55	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_56	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_57	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
+M3_58	cambio_OTLP	Gate Approved	code-generation	u13-s0-otlp	automatico_autonomo	no	excluido_automatico	M3_EXCLUIDO_AUTOMATICO

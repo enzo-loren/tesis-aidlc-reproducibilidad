@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Si utiliza estos datos sanitizados, el instrumento de observación o los scripts de verificación, cite este paquete de reproducibilidad."
+title: "Paquete de reproducibilidad del estudio de caso empírico sobre AI-DLC v2.11.2 en Kiro CLI 2.35.1"
+type: dataset
+version: "1.0.0"
+date-released: "2026-11-27"
+authors:
+  - family-names: "Loren Figueroa"
+    given-names: "Enzo Francesco"
+    affiliation: "Universidad de La Frontera"
+repository-code: "https://github.com/enzo-loren/tesis-aidlc-reproducibilidad"
+url: "https://github.com/enzo-loren/tesis-aidlc-reproducibilidad"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - AI-DLC
+  - spec-driven development
+  - agentic software engineering
+  - reproducibility
+  - empirical software engineering
+  - Kiro CLI

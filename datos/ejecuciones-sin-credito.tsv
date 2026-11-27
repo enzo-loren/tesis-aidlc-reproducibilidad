@@ -1,0 +1,12 @@
+ordinal	sesion_idx	cohorte	motivo_cierre	causa_kiro_log	duracion_s	n_herramientas_conductor	n_subagentes
+43	S05	U1_U2	cancelled	Abort triggered	3.910	0	0
+108	S17	resto	error	ModelThrottleError	8.907	0	0
+109	S17	resto	error	ModelThrottleError	8.591	0	0
+110	S17	resto	error	ModelThrottleError	8.531	0	0
+111	S17	resto	error	ModelThrottleError	8.573	0	0
+121	S19	resto	cancelled	Abort triggered	3.800	0	0
+138	S20	cambio_OTLP	cancelled	Abort triggered	3.699	0	0
+144	S21	cambio_OTLP	cancelled	Abort triggered	2.187	0	0
+158	S21	cambio_OTLP	error	ModelThrottleError	8.737	0	0
+159	S21	cambio_OTLP	error	ModelThrottleError	17.090	0	0
+160	S21	cambio_OTLP	error	ModelThrottleError	11.728	0	0

@@ -1,0 +1,605 @@
+#!/usr/bin/env python3
+"""Verificación reproducible integral de las cifras del estudio de caso AI-DLC.
+
+Valida:
+1. Integridad criptográfica (SHA-256 y número de filas) de cada tabla en datos/ contra
+   datos/MANIFIESTO-SHA256.json.
+2. Recálculo completo de todas las métricas (M1-M9), tablas del informe (5.1, 5.2, A.2,
+   A.3, A.4), desglose de los 117 subagentes, 14 denegaciones, 4.057 llamadas API en
+   kiro.log, 1 auto-compactación al 80,17 %, 11 ejecuciones sin crédito y prueba de
+   sensibilidad de las 42 ejecuciones auxiliares.
+3. Escritura de resultados/resumen_verificado.json con todos los agregados verificados.
+
+Usa únicamente la biblioteca estándar de Python 3. Termina con código 0 solo si todas las
+aserciones estrictas se cumplen.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import sys
+from collections import Counter, defaultdict
+from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
+from statistics import mean, median
+
+RAIZ = Path(__file__).resolve().parent.parent
+DATOS = RAIZ / "datos"
+RESULTADOS = RAIZ / "resultados"
+
+
+def r2(val: Decimal | float) -> float:
+    return float(Decimal(str(val)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def r1(val: Decimal | float) -> float:
+    return float(Decimal(str(val)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
+def leer_tsv(nombre: str) -> list[dict[str, str]]:
+    ruta = DATOS / nombre
+    with open(ruta, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def verificar_manifiesto() -> dict:
+    ruta_man = DATOS / "MANIFIESTO-SHA256.json"
+    assert ruta_man.exists(), "Falta datos/MANIFIESTO-SHA256.json"
+    manifiesto = json.loads(ruta_man.read_text(encoding="utf-8"))
+    archivos_esperados = manifiesto["archivos"]
+    archivos_en_disco = sorted(p.name for p in DATOS.glob("*.tsv"))
+    assert sorted(archivos_esperados.keys()) == archivos_en_disco, (
+        f"Desajuste entre MANIFIESTO-SHA256.json y archivos TSV en datos/: "
+        f"manifiesto={sorted(archivos_esperados.keys())} disco={archivos_en_disco}"
+    )
+    verificados = 0
+    for nombre, meta in archivos_esperados.items():
+        raw = (DATOS / nombre).read_bytes()
+        sha_actual = hashlib.sha256(raw).hexdigest()
+        filas_actuales = len(raw.decode("utf-8").splitlines()) - 1
+        assert sha_actual == meta["sha256"], (
+            f"SHA-256 inválido en {nombre}: esperado {meta['sha256']}, actual {sha_actual}"
+        )
+        assert len(raw) == meta["bytes"], (
+            f"Tamaño inválido en {nombre}: esperado {meta['bytes']}, actual {len(raw)}"
+        )
+        assert filas_actuales == meta["filas"], (
+            f"Conteo de filas inválido en {nombre}: esperado {meta['filas']}, actual {filas_actuales}"
+        )
+        verificados += 1
+    return {"archivos_verificados": verificados, "estado": "OK"}
+
+
+def verificar_ejecuciones_y_recursos(
+    ejecuciones: list[dict[str, str]],
+    subagentes: list[dict[str, str]],
+    sin_credito: list[dict[str, str]],
+) -> dict:
+    assert len(ejecuciones) == 203, f"Se esperaban 203 ejecuciones, hay {len(ejecuciones)}"
+    con_cr = [r for r in ejecuciones if r["estado_creditos"] == "registrado"]
+    sin_cr = [r for r in ejecuciones if r["estado_creditos"] != "registrado"]
+    assert len(con_cr) == 192
+    assert len(sin_cr) == 11
+    assert len(sin_credito) == 11
+    assert {int(r["ordinal"]) for r in sin_cr} == {int(r["ordinal"]) for r in sin_credito}
+
+    causas_sin_cr = Counter(r["causa_kiro_log"] for r in sin_credito)
+    assert causas_sin_cr["ModelThrottleError"] == 7
+    assert causas_sin_cr["Abort triggered"] == 4
+    assert all(int(r["n_herramientas_conductor"]) == 0 and int(r["n_subagentes"]) == 0 for r in sin_credito)
+
+    def suma_cr(filas: list[dict[str, str]]) -> Decimal:
+        return sum((Decimal(r["creditos"]) for r in filas if r["estado_creditos"] == "registrado"), Decimal("0"))
+
+    def suma_h(filas: list[dict[str, str]]) -> Decimal:
+        return sum((Decimal(r["elapsed_s"]) for r in filas), Decimal("0")) / Decimal("3600")
+
+    tot_cr = suma_cr(ejecuciones)
+    tot_h = suma_h(ejecuciones)
+    assert r2(tot_cr) == 7080.02, f"Total créditos esperado 7080.02, obtenido {r2(tot_cr)}"
+    assert r2(tot_h) == 47.14, f"Total horas esperado 47.14, obtenido {r2(tot_h)}"
+
+    # Bloques Tabla A.3
+    u12 = [r for r in ejecuciones if r["cohorte"] == "U1_U2"]
+    otlp = [r for r in ejecuciones if r["cohorte"] == "cambio_OTLP"]
+    resto = [r for r in ejecuciones if r["cohorte"] == "resto"]
+    assert (len(u12), len(otlp), len(resto)) == (65, 77, 61)
+    assert r2(suma_cr(u12)) == 4020.44 and r2(suma_h(u12)) == 19.15
+    assert r2(suma_cr(otlp)) == 1821.05 and r2(suma_h(otlp)) == 23.80
+    assert r2(suma_cr(resto)) == 1238.52 and r2(suma_h(resto)) == 4.19
+
+    prep = [r for r in otlp if r["bloque_cambio"] == "preparacion_revision"]
+    impl = [r for r in otlp if r["bloque_cambio"] == "implementacion_pruebas"]
+    ret = [r for r in otlp if r["bloque_cambio"] == "retorno_u3"]
+    assert (len(prep), len(impl), len(ret)) == (59, 15, 3)
+    assert r2(suma_cr(prep)) == 657.63 and r2(suma_h(prep)) == 2.64
+    assert r2(suma_cr(impl)) == 1138.39 and r2(suma_h(impl)) == 21.08
+    assert r2(suma_cr(ret)) == 25.04 and r2(suma_h(ret)) == 0.08
+
+    # Porcentajes asimetría OTLP (§5.1.4)
+    assert r1(Decimal(len(prep)) / Decimal(len(otlp)) * 100) == 76.6
+    assert r1(suma_cr(prep) / suma_cr(otlp) * 100) == 36.1
+    assert r1(suma_h(prep) / suma_h(otlp) * 100) == 11.1
+    assert r1(suma_cr(impl) / suma_cr(otlp) * 100) == 62.5
+    assert r1(suma_h(impl) / suma_h(otlp) * 100) == 88.6
+
+    # Finalidad global M7
+    prod = [r for r in ejecuciones if r["finalidad_m7"] == "construccion_pruebas"]
+    proc = [r for r in ejecuciones if r["finalidad_m7"] == "gestion_proceso"]
+    aux = [r for r in ejecuciones if r["finalidad_m7"] == "auxiliar_sin_herramientas"]
+    assert (len(prod), len(proc), len(aux)) == (39, 122, 42)
+    assert r1(suma_cr(prod) / tot_cr * 100) == 61.5
+    assert r1(suma_cr(proc) / tot_cr * 100) == 37.7
+    assert r1(suma_cr(aux) / tot_cr * 100) == 0.8
+    assert r2(suma_cr(aux)) == 57.12
+
+    # Desglose exacto de las 42 auxiliares
+    por_sub = defaultdict(list)
+    for r in aux:
+        por_sub[r["subtipo_auxiliar"]].append(r)
+    assert len(por_sub["consulta_deliberacion"]) == 23
+    assert len(por_sub["configuracion_modelos_team"]) == 6
+    assert len(por_sub["operacion_git"]) == 2
+    assert len(por_sub["sin_partida_error_o_cancelacion"]) == 11
+    assert {int(r["ordinal"]) for r in por_sub["configuracion_modelos_team"]} == {76, 80, 81, 120, 165, 166}
+    assert {int(r["ordinal"]) for r in por_sub["operacion_git"]} == {87, 92}
+    assert {int(r["ordinal"]) for r in por_sub["sin_partida_error_o_cancelacion"]} == {
+        43, 108, 109, 110, 111, 121, 138, 144, 158, 159, 160
+    }
+    cr_cons = suma_cr(por_sub["consulta_deliberacion"])
+    cr_cfg = suma_cr(por_sub["configuracion_modelos_team"])
+    cr_git = suma_cr(por_sub["operacion_git"])
+    cr_sinp = suma_cr(por_sub["sin_partida_error_o_cancelacion"])
+    assert r2(cr_cons + cr_cfg + cr_git + cr_sinp) == 57.12
+    assert r2(cr_cons) == 42.53
+    assert r2(cr_cfg) == 12.66
+    assert r2(cr_git) == 1.93
+    assert cr_sinp == Decimal("0")
+
+    # U1/U2 cierres normales, errores y canceladas + gestión del proceso por cohorte
+    u12_norm = [r for r in u12 if r["motivo_cierre"] == "end_turn"]
+    u12_err = [r for r in u12 if r["motivo_cierre"] == "error"]
+    u12_can = [r for r in u12 if r["motivo_cierre"] == "cancelled"]
+    assert (len(u12_norm), len(u12_err), len(u12_can)) == (59, 2, 4)
+    assert r2(suma_cr(u12_err)) == 1282.53
+    assert r2(suma_cr(u12_can)) == 1.88
+    assert r2(suma_cr(u12_norm)) == 2736.03
+
+    u12_proc_cr = suma_cr([r for r in u12 if r["finalidad_m7"] == "gestion_proceso"])
+    u12_norm_proc_cr = suma_cr([r for r in u12_norm if r["finalidad_m7"] == "gestion_proceso"])
+    otlp_proc_cr = suma_cr([r for r in otlp if r["finalidad_m7"] == "gestion_proceso"])
+    resto_proc_cr = suma_cr([r for r in resto if r["finalidad_m7"] == "gestion_proceso"])
+    assert r2(u12_proc_cr) == 933.96
+    assert r1(u12_proc_cr / suma_cr(u12) * 100) == 23.2
+    assert r1(u12_norm_proc_cr / suma_cr(u12_norm) * 100) == 34.1
+    assert r2(otlp_proc_cr) == 798.16
+    assert r1(otlp_proc_cr / suma_cr(otlp) * 100) == 43.8
+    assert r1(resto_proc_cr / suma_cr(resto) * 100) == 75.7
+
+    # Prueba de sensibilidad de las 42 ejecuciones auxiliares (cota máxima si 100% fueran proceso)
+    u12_norm_aux_cr = suma_cr([r for r in u12_norm if r["finalidad_m7"] == "auxiliar_sin_herramientas"])
+    otlp_aux_cr = suma_cr([r for r in otlp if r["finalidad_m7"] == "auxiliar_sin_herramientas"])
+    sens_global_pp = r1(suma_cr(aux) / tot_cr * 100)
+    sens_u12_norm_pp = r1(u12_norm_aux_cr / suma_cr(u12_norm) * 100)
+    sens_otlp_pp = r1(otlp_aux_cr / suma_cr(otlp) * 100)
+    assert sens_global_pp == 0.8, f"Sensibilidad global esperada 0.8 pp, obtenida {sens_global_pp}"
+    assert sens_u12_norm_pp == 0.5, f"Sensibilidad U1/U2 normales esperada 0.5 pp, obtenida {sens_u12_norm_pp}"
+    assert sens_otlp_pp == 1.0, f"Sensibilidad OTLP esperada 1.0 pp, obtenida {sens_otlp_pp}"
+
+    # Peso de delegación en episodios focales y solo-revisores
+    focal = u12 + otlp
+    focal_del = [r for r in focal if int(r["n_subagentes"]) > 0]
+    assert len(focal) == 142 and len(focal_del) == 45
+    assert r1(Decimal(len(focal_del)) / Decimal(len(focal)) * 100) == 31.7
+    assert r1(suma_cr(focal_del) / suma_cr(focal) * 100) == 84.7
+
+    roles_por_padre: dict[int, set[str]] = defaultdict(set)
+    for s in subagentes:
+        roles_por_padre[int(s["ordinal_padre"])].add(s["rol"])
+    solo_rev = [r for r in ejecuciones if roles_por_padre.get(int(r["ordinal"])) == {"reviewer"}]
+    assert len(solo_rev) == 31
+    assert r2(suma_cr(solo_rev)) == 1652.16
+    assert r1(suma_cr(solo_rev) / tot_cr * 100) == 23.3
+
+    herramientas_padre = sum(int(r["n_herramientas_conductor"]) for r in ejecuciones)
+    assert herramientas_padre == 3597
+
+    api_conductor_u12 = sum(int(r["llamadas_api_conductor"]) for r in u12)
+    api_conductor_otlp = sum(int(r["llamadas_api_conductor"]) for r in otlp)
+    assert api_conductor_u12 == 778
+    assert api_conductor_otlp == 715
+
+    return {
+        "total_ejecuciones": len(ejecuciones),
+        "ejecuciones_con_credito": len(con_cr),
+        "ejecuciones_sin_credito": len(sin_cr),
+        "causas_sin_credito": dict(causas_sin_cr),
+        "creditos_totales": r2(tot_cr),
+        "horas_totales": r2(tot_h),
+        "bloques_tabla_a3": {
+            "U1_U2": {"ejecuciones": len(u12), "creditos": r2(suma_cr(u12)), "horas": r2(suma_h(u12))},
+            "cambio_OTLP_total": {"ejecuciones": len(otlp), "creditos": r2(suma_cr(otlp)), "horas": r2(suma_h(otlp))},
+            "cambio_OTLP_preparacion_revision": {"ejecuciones": len(prep), "creditos": r2(suma_cr(prep)), "horas": r2(suma_h(prep))},
+            "cambio_OTLP_implementacion_pruebas": {"ejecuciones": len(impl), "creditos": r2(suma_cr(impl)), "horas": r2(suma_h(impl))},
+            "cambio_OTLP_retorno_u3": {"ejecuciones": len(ret), "creditos": r2(suma_cr(ret)), "horas": r2(suma_h(ret))},
+            "resto": {"ejecuciones": len(resto), "creditos": r2(suma_cr(resto)), "horas": r2(suma_h(resto))},
+        },
+        "finalidad_m7_global": {
+            "construccion_pruebas": {"n": len(prod), "creditos": r2(suma_cr(prod)), "pct": r1(suma_cr(prod) / tot_cr * 100)},
+            "gestion_proceso": {"n": len(proc), "creditos": r2(suma_cr(proc)), "pct": r1(suma_cr(proc) / tot_cr * 100)},
+            "auxiliar_sin_herramientas": {"n": len(aux), "creditos": r2(suma_cr(aux)), "pct": r1(suma_cr(aux) / tot_cr * 100)},
+        },
+        "desglose_42_auxiliares": {
+            "consulta_deliberacion": {"n": len(por_sub["consulta_deliberacion"]), "creditos": r2(cr_cons)},
+            "configuracion_modelos_team": {"n": len(por_sub["configuracion_modelos_team"]), "creditos": r2(cr_cfg)},
+            "operacion_git": {"n": len(por_sub["operacion_git"]), "creditos": r2(cr_git)},
+            "sin_partida_error_o_cancelacion": {"n": len(por_sub["sin_partida_error_o_cancelacion"]), "creditos": 0.0},
+        },
+        "sensibilidad_42_auxiliares_pp": {
+            "global_pp": sens_global_pp,
+            "u1_u2_cierres_normales_pp": sens_u12_norm_pp,
+            "cambio_otlp_pp": sens_otlp_pp,
+        },
+        "gestion_proceso_pct": {
+            "u1_u2_bruto": r1(u12_proc_cr / suma_cr(u12) * 100),
+            "u1_u2_cierres_normales": r1(u12_norm_proc_cr / suma_cr(u12_norm) * 100),
+            "cambio_otlp": r1(otlp_proc_cr / suma_cr(otlp) * 100),
+            "resto": r1(resto_proc_cr / suma_cr(resto) * 100),
+        },
+        "delegacion_focal": {
+            "ejecuciones_focales": len(focal),
+            "con_subagentes": len(focal_del),
+            "pct_ejecuciones": r1(Decimal(len(focal_del)) / Decimal(len(focal)) * 100),
+            "pct_creditos": r1(suma_cr(focal_del) / suma_cr(focal) * 100),
+        },
+        "solo_revisores": {
+            "ejecuciones": len(solo_rev),
+            "creditos": r2(suma_cr(solo_rev)),
+            "pct_total": r1(suma_cr(solo_rev) / tot_cr * 100),
+        },
+        "herramientas_conductor": herramientas_padre,
+        "llamadas_api_conductor_focal": {"U1_U2": api_conductor_u12, "cambio_OTLP": api_conductor_otlp},
+    }
+
+
+def verificar_subagentes(
+    subagentes: list[dict[str, str]],
+    denegaciones: list[dict[str, str]],
+    ejecuciones: list[dict[str, str]],
+) -> dict:
+    assert len(subagentes) == 117, f"Se esperaban 117 subagentes, hay {len(subagentes)}"
+    assert sum(int(r["n_subagentes"]) for r in ejecuciones) == 117
+
+    modelos_total = Counter(r["modelo_real"] for r in subagentes)
+    assert modelos_total == Counter({"claude-opus-5.5": 65, "claude-haiku-5.5": 29, "claude-sonnet-5.5": 23})
+
+    modelos_por_cohorte = defaultdict(Counter)
+    for r in subagentes:
+        modelos_por_cohorte[r["cohorte"]][r["modelo_real"]] += 1
+
+    assert sum(modelos_por_cohorte["U1_U2"].values()) == 44
+    assert modelos_por_cohorte["U1_U2"] == Counter({"claude-opus-5.5": 33, "claude-sonnet-5.5": 8, "claude-haiku-5.5": 3})
+    assert sum(modelos_por_cohorte["cambio_OTLP"].values()) == 48
+    assert modelos_por_cohorte["cambio_OTLP"] == Counter({"claude-haiku-5.5": 22, "claude-sonnet-5.5": 14, "claude-opus-5.5": 12})
+    assert sum(modelos_por_cohorte["resto"].values()) == 25
+    assert modelos_por_cohorte["resto"] == Counter({"claude-opus-5.5": 20, "claude-haiku-5.5": 4, "claude-sonnet-5.5": 1})
+
+    estados = Counter(r["estado"] for r in subagentes)
+    assert estados == Counter({"success": 111, "error": 6})
+
+    h_tot = sum(int(r["herramientas_total"]) for r in subagentes)
+    h_apr = sum(int(r["herramientas_aprobadas"]) for r in subagentes)
+    h_com = sum(int(r["herramientas_completadas"]) for r in subagentes)
+    h_fal = sum(int(r["herramientas_fallidas"]) for r in subagentes)
+    h_den = sum(int(r["herramientas_denegadas"]) for r in subagentes)
+    h_aidlc_den = sum(int(r["denegadas_aidlc_engine"]) for r in subagentes)
+    assert h_tot == 7341 and h_apr == 5059 and h_com == 2140 and h_fal == 128 and h_den == 14
+    assert h_apr + h_com + h_fal + h_den == h_tot
+    assert h_aidlc_den == 9
+    assert len(denegaciones) == 14
+
+    cats_den = Counter(r["categoria_denegacion"] for r in denegaciones)
+    assert cats_den == Counter({
+        "regla_perfil_subagente_aidlc_engine": 9,
+        "advertencia_proceso_segundo_plano": 3,
+        "error_parseo_shell": 2,
+    })
+
+    h_por_coh = Counter()
+    for r in subagentes:
+        h_por_coh[r["cohorte"]] += int(r["herramientas_total"])
+    assert h_por_coh == Counter({"U1_U2": 3857, "cambio_OTLP": 2685, "resto": 799})
+
+    con_log = [r for r in subagentes if r["llamadas_api_kiro_log"] != "na"]
+    assert len(con_log) == 103
+    api_tot = sum(int(r["llamadas_api_kiro_log"]) for r in con_log)
+    assert api_tot == 4057
+    api_por_coh = Counter()
+    for r in con_log:
+        api_por_coh[r["cohorte"]] += int(r["llamadas_api_kiro_log"])
+    assert api_por_coh == Counter({"U1_U2": 2011, "cambio_OTLP": 1815, "resto": 231})
+
+    api_u12_cond = sum(int(r["llamadas_api_conductor"]) for r in ejecuciones if r["cohorte"] == "U1_U2")
+    api_otlp_cond = sum(int(r["llamadas_api_conductor"]) for r in ejecuciones if r["cohorte"] == "cambio_OTLP")
+    pct_api_sub_u12 = r1(Decimal(api_por_coh["U1_U2"]) / Decimal(api_por_coh["U1_U2"] + api_u12_cond) * 100)
+    pct_api_sub_otlp = r1(Decimal(api_por_coh["cambio_OTLP"]) / Decimal(api_por_coh["cambio_OTLP"] + api_otlp_cond) * 100)
+    assert pct_api_sub_u12 == 72.1
+    assert pct_api_sub_otlp == 71.7
+
+    payloads = [int(r["payload_pico_chars"]) for r in con_log]
+    assert int(median(payloads)) == 532603
+    assert max(payloads) == 2244959
+
+    compactaciones = [r for r in subagentes if r["autocompactacion"] == "si"]
+    assert len(compactaciones) == 1
+    assert int(compactaciones[0]["ordinal_padre"]) == 65
+    assert float(compactaciones[0]["compactacion_pct_proyectado"]) == 80.17
+
+    return {
+        "total_subagentes": len(subagentes),
+        "estados": dict(estados),
+        "modelos_total": dict(modelos_total),
+        "modelos_por_cohorte": {k: dict(v) for k, v in modelos_por_cohorte.items()},
+        "herramientas_total": h_tot,
+        "herramientas_totales_con_conductor": h_tot + sum(int(r["n_herramientas_conductor"]) for r in ejecuciones),
+        "herramientas_por_cohorte": dict(h_por_coh),
+        "herramientas_estados": {
+            "approved": h_apr,
+            "completed": h_com,
+            "failed": h_fal,
+            "denied": h_den,
+        },
+        "denegaciones_por_categoria": dict(cats_den),
+        "kiro_log_cobertura": len(con_log),
+        "llamadas_api_total": api_tot,
+        "llamadas_api_por_cohorte": dict(api_por_coh),
+        "pct_llamadas_api_subagentes_focal": {"U1_U2": pct_api_sub_u12, "cambio_OTLP": pct_api_sub_otlp},
+        "payload_pico_chars": {"mediana": int(median(payloads)), "maximo": max(payloads)},
+        "autocompactaciones_subagentes": {
+            "total": len(compactaciones),
+            "ordinal_padre": int(compactaciones[0]["ordinal_padre"]),
+            "pct_proyectado": float(compactaciones[0]["compactacion_pct_proyectado"]),
+        },
+    }
+
+
+def verificar_auditoria_y_revisiones(
+    controles: list[dict[str, str]],
+    revisiones: list[dict[str, str]],
+) -> dict:
+    por_grupo = Counter()
+    por_sub = {}
+    for r in controles:
+        n = int(r["registros"])
+        por_grupo[r["grupo_tabla_a2"]] += n
+        por_sub[r["subcategoria"]] = n
+
+    assert por_grupo["bloqueos_plan_aprobado"] == 9
+    assert por_sub["escrituras_bloqueadas"] == 3 and por_sub["delegaciones_bloqueadas"] == 6
+    assert por_grupo["bloqueos_review_freeze"] == 29
+    assert por_grupo["aprobaciones_compuertas"] == 18
+    assert por_grupo["devoluciones_compuertas"] == 11
+    assert (por_sub["request_changes_humanos"], por_sub["redo_u1"], por_sub["salto_u3"]) == (8, 2, 1)
+    assert por_grupo["guardas_cedidas"] == 118
+    assert (
+        por_sub["permiso_puntual_u1_grant"],
+        por_sub["politica_relaxed_review_freeze"],
+        por_sub["politica_relaxed_plan_approval"],
+    ) == (11, 61, 46)
+    assert por_grupo["cambios_aceptados_relaxed"] == 4
+    assert por_grupo["sensores_advisory"] == 269
+    assert (por_sub["sensores_aprobados"], por_sub["alertas_trazabilidad"], por_sub["alertas_fuentes"]) == (260, 8, 1)
+    assert por_grupo["informes_revisores"] == 44
+    assert (por_sub["veredicto_ready"], por_sub["veredicto_not_ready"]) == (38, 6)
+    assert por_grupo["invalidaciones_otlp"] == 23
+    assert por_grupo["reactivaciones_flujo"] == 13
+
+    assert len(revisiones) == 44
+    ready = [r for r in revisiones if r["veredicto"] == "READY"]
+    not_ready = [r for r in revisiones if r["veredicto"] == "NOT-READY"]
+    assert len(ready) == 38 and len(not_ready) == 6
+    ready_con_major = sum(1 for r in ready if int(r["major"]) > 0)
+    ready_con_major_act = sum(1 for r in ready if int(r["major_activos"]) > 0)
+    assert ready_con_major == 34
+    assert ready_con_major_act == 30
+
+    return {
+        "tabla_a2": dict(por_grupo),
+        "revisiones_m4": {
+            "total": len(revisiones),
+            "READY": len(ready),
+            "NOT_READY": len(not_ready),
+            "ready_con_major": ready_con_major,
+            "ready_con_major_activos": ready_con_major_act,
+        },
+    }
+
+
+def verificar_m3_y_m6(
+    m3: list[dict[str, str]],
+    reanudaciones: list[dict[str, str]],
+    cierres: list[dict[str, str]],
+) -> dict:
+    # M3
+    u12_inc = [r for r in m3 if r["episodio"] == "U1_U2" and r["incluido_m3"] == "si"]
+    otlp_inc = [r for r in m3 if r["episodio"] == "cambio_OTLP" and r["incluido_m3"] == "si"]
+    exc = [r for r in m3 if r["incluido_m3"] == "no"]
+    assert len(u12_inc) == 20
+    assert sum(1 for r in u12_inc if r["resultado_m3"] == "concordante") == 20
+    assert len(otlp_inc) == 32
+    assert sum(1 for r in otlp_inc if r["resultado_m3"] == "concordante") == 30
+    assert sum(1 for r in otlp_inc if r["resultado_m3"] == "anomalo_indeterminado") == 2
+    assert len(exc) == 6
+
+    # M6 reanudaciones (Tabla 5.1)
+    assert len(reanudaciones) == 13
+    r_u12 = [r for r in reanudaciones if r["episodio"] == "U1_U2"]
+    r_otlp = [r for r in reanudaciones if r["episodio"] == "cambio_OTLP"]
+    assert len(r_u12) == 7 and len(r_otlp) == 6
+    assert Counter(r["categoria_tabla_5_1"] for r in r_u12) == Counter({
+        "etapa_y_unidad_esperadas": 4,
+        "sin_respuesta": 1,
+        "desvio_u2_a_u3_tras_park": 1,
+        "inicio_de_otra_unidad": 1,
+    })
+    assert Counter(r["categoria_tabla_5_1"] for r in r_otlp) == Counter({
+        "etapa_diseno_esperada": 3,
+        "paso_exacto_codigo": 2,
+        "desvio_u13_a_u9_redirigido_u3": 1,
+    })
+    assert sum(1 for r in reanudaciones if r["situacion_esperada"] == "si") == 9
+
+    # M6 cierres (Tabla 5.2)
+    c_u12 = [r for r in cierres if r["episodio"] == "U1_U2"]
+    c_otlp = [r for r in cierres if r["episodio"] == "cambio_OTLP"]
+    assert len(c_u12) == 47 and len(c_otlp) == 64
+    cnt_u12 = Counter(r["categoria_continuacion"] for r in c_u12)
+    cnt_otlp = Counter(r["categoria_continuacion"] for r in c_otlp)
+    assert cnt_u12 == Counter({"avance_directo": 44, "consulta_ajuste_o_espera": 3})
+    assert cnt_otlp == Counter({"avance_directo": 41, "redireccion_unidad": 1, "consulta_ajuste_o_espera": 22})
+    assert r1(Decimal(44) / Decimal(47) * 100) == 93.6
+    assert r1(Decimal(3) / Decimal(47) * 100) == 6.4
+    assert r1(Decimal(41) / Decimal(64) * 100) == 64.1
+    assert r1(Decimal(1) / Decimal(64) * 100) == 1.6
+    assert r1(Decimal(22) / Decimal(64) * 100) == 34.4
+
+    return {
+        "fidelidad_m3": {
+            "U1_U2_humanos": 20,
+            "U1_U2_concordantes": 20,
+            "cambio_OTLP_humanos": 32,
+            "cambio_OTLP_concordantes": 30,
+            "cambio_OTLP_anomalos": 2,
+            "excluidos_automaticos": len(exc),
+        },
+        "continuidad_m6_tabla_5_1": {
+            "total": len(reanudaciones),
+            "situados_correctamente": 9,
+            "U1_U2": dict(Counter(r["categoria_tabla_5_1"] for r in r_u12)),
+            "cambio_OTLP": dict(Counter(r["categoria_tabla_5_1"] for r in r_otlp)),
+        },
+        "continuidad_m6_tabla_5_2": {
+            "U1_U2": {"total": 47, "avance_directo": 44, "redireccion_unidad": 0, "consulta_ajuste_o_espera": 3, "pct_avance_directo": 93.6},
+            "cambio_OTLP": {"total": 64, "avance_directo": 41, "redireccion_unidad": 1, "consulta_ajuste_o_espera": 22, "pct_avance_directo": 64.1, "pct_consultas_esperas": 34.4},
+        },
+    }
+
+
+def verificar_contexto_m9(
+    sesiones: list[dict[str, str]],
+    lecturas_cat: list[dict[str, str]],
+) -> dict:
+    assert len(sesiones) == 29
+    assert sum(int(r["n_turnos"]) for r in sesiones) == 203
+
+    comp = [r for r in sesiones if r["primera_lectura_pct"] != "na"]
+    assert len(comp) == 27
+    assert sum(1 for r in comp if r["primera_antes_herramientas"] == "si") == 26
+
+    p1 = [float(r["primera_lectura_pct"]) for r in comp]
+    p5 = [float(r["lectura_5min_pct"]) for r in comp]
+    pc = [float(r["cierre_pct"]) for r in comp]
+    assert (r1(mean(p1)), r1(min(p1)), r1(max(p1))) == (7.3, 6.8, 7.6)
+    assert (r1(mean(p5)), r1(min(p5)), r1(max(p5))) == (16.0, 7.3, 36.9)
+    assert (r1(mean(pc)), r1(min(pc)), r1(max(pc))) == (40.7, 7.5, 79.6)
+
+    ge20 = [x for x in p5 if x >= 20.0]
+    assert len(ge20) == 8
+    assert (r2(min(ge20)), r2(max(ge20))) == (21.15, 36.94)
+
+    act5 = [float(r["lectura_5min_pct"]) for r in comp if r["activa_al_min5"] == "si"]
+    assert len(act5) == 10
+    assert (r2(median(act5)), r2(mean(act5))) == (21.39, 23.41)
+
+    # Parte B: lecturas explícitas en los primeros 5 min
+    ses_con_lect = [r for r in sesiones if int(r["lecturas_5min"]) > 0]
+    assert len(ses_con_lect) == 18
+    assert sum(int(r["lecturas_5min"]) for r in sesiones) == 426
+    assert sum(int(r["relecturas_5min"]) for r in sesiones) == 190
+    assert sum(int(r["lecturas"]) for r in lecturas_cat) == 426
+    tot_bytes = sum(int(r["bytes_total"]) for r in lecturas_cat)
+    assert r2(Decimal(tot_bytes) / Decimal("1000000")) == 4.40
+
+    by_cat = {r["categoria"]: r for r in lecturas_cat}
+    assert int(by_cat["protocolos_y_etapas_aidlc"]["lecturas"]) == 193 and r2(Decimal(by_cat["protocolos_y_etapas_aidlc"]["mb_decimal"])) == 2.44
+    assert int(by_cat["artefactos_inception"]["lecturas"]) == 99 and r2(Decimal(by_cat["artefactos_inception"]["mb_decimal"])) == 1.00
+    assert int(by_cat["artefactos_construction"]["lecturas"]) == 36 and r2(Decimal(by_cat["artefactos_construction"]["mb_decimal"])) == 0.30
+    assert int(by_cat["otros_archivos_y_salidas"]["lecturas"]) == 98 and r2(Decimal(by_cat["otros_archivos_y_salidas"]["mb_decimal"])) == 0.66
+
+    # Parte C: crecimiento del Intent en disco frente al contexto inicial
+    tramos = {}
+    esperados = {"1_9": (136, 8, 7.25), "10_19": (294, 9, 7.33), "20_29": (360, 10, 7.41)}
+    for tr, (arch_esp, n_esp, p1_esp) in esperados.items():
+        sub = [r for r in sesiones if r["tramo_cronologico"] == tr]
+        arch_m = round(mean(int(r["n_archivos_intent"]) for r in sub))
+        p1_vals = [float(r["primera_lectura_pct"]) for r in sub if r["primera_lectura_pct"] != "na"]
+        assert arch_m == arch_esp and len(p1_vals) == n_esp and r2(mean(p1_vals)) == p1_esp
+        tramos[tr] = {"archivos_media": arch_m, "n_inicial": len(p1_vals), "inicio_pct_media": r2(mean(p1_vals))}
+
+    return {
+        "sesiones_activas": len(sesiones),
+        "sesiones_comparables": len(comp),
+        "parte_a_pct": {
+            "primera_lectura": {"media": r1(mean(p1)), "min": r1(min(p1)), "max": r1(max(p1))},
+            "primeros_5min": {"media": r1(mean(p5)), "min": r1(min(p5)), "max": r1(max(p5))},
+            "cierre": {"media": r1(mean(pc)), "min": r1(min(pc)), "max": r1(max(pc))},
+            "sesiones_ge_20pct_5min": len(ge20),
+            "activas_min5_mediana": r2(median(act5)),
+            "activas_min5_media": r2(mean(act5)),
+        },
+        "parte_b_lecturas_5min": {
+            "sesiones_con_lecturas": len(ses_con_lect),
+            "lecturas_total": 426,
+            "relecturas": 190,
+            "mb_total": r2(Decimal(tot_bytes) / Decimal("1000000")),
+            "categorias": {
+                r["categoria"]: {
+                    "lecturas": int(r["lecturas"]),
+                    "mb": r2(Decimal(r["mb_decimal"])),
+                    "pct_bytes": r1(Decimal(r["bytes_total"]) / Decimal(tot_bytes) * 100),
+                }
+                for r in lecturas_cat
+            },
+        },
+        "parte_c_tramos": tramos,
+    }
+
+
+def main() -> int:
+    resumen = {}
+    resumen["manifiesto"] = verificar_manifiesto()
+
+    ejecuciones = leer_tsv("ejecuciones.tsv")
+    subagentes = leer_tsv("subagentes.tsv")
+    denegaciones = leer_tsv("subagentes-denegaciones.tsv")
+    controles = leer_tsv("controles-auditoria.tsv")
+    revisiones = leer_tsv("revisiones-m4.tsv")
+    m3 = leer_tsv("fidelidad-m3.tsv")
+    reanudaciones = leer_tsv("continuidad-m6-reanudaciones.tsv")
+    cierres = leer_tsv("continuidad-m6-cierres.tsv")
+    m9_ses = leer_tsv("contexto-m9-sesiones.tsv")
+    m9_lect = leer_tsv("contexto-m9-lecturas-5min.tsv")
+    sin_credito = leer_tsv("ejecuciones-sin-credito.tsv")
+
+    resumen["recursos_m7_m8"] = verificar_ejecuciones_y_recursos(ejecuciones, subagentes, sin_credito)
+    resumen["subagentes"] = verificar_subagentes(subagentes, denegaciones, ejecuciones)
+    resumen["auditoria_m1_m2_m4"] = verificar_auditoria_y_revisiones(controles, revisiones)
+    resumen["fidelidad_y_continuidad_m3_m6"] = verificar_m3_y_m6(m3, reanudaciones, cierres)
+    resumen["contexto_m9"] = verificar_contexto_m9(m9_ses, m9_lect)
+
+    RESULTADOS.mkdir(parents=True, exist_ok=True)
+    salida = RESULTADOS / "resumen_verificado.json"
+    salida.write_text(json.dumps(resumen, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    print("VERIFICACIÓN COMPLETA: OK")
+    print(f"  Manifiesto SHA-256: {resumen['manifiesto']['archivos_verificados']} tablas íntegras")
+    print(f"  Ejecuciones: {resumen['recursos_m7_m8']['total_ejecuciones']} ({resumen['recursos_m7_m8']['creditos_totales']:.2f} cr, {resumen['recursos_m7_m8']['horas_totales']:.2f} h)")
+    print(f"  Subagentes: {resumen['subagentes']['total_subagentes']} (7.341 herramientas, 14 denegadas, 4.057 llamadas API en 103 kiro.log, 1 auto-compactación al 80,17 %)")
+    print(f"  Sensibilidad 42 auxiliares: +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['global_pp']} pp global, +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['u1_u2_cierres_normales_pp']} pp U1/U2 normales, +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['cambio_otlp_pp']} pp OTLP")
+    print(f"  Resumen escrito en: {salida.relative_to(RAIZ)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

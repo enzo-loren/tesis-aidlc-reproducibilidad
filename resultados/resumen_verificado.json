@@ -1,0 +1,310 @@
+{
+  "manifiesto": {
+    "archivos_verificados": 11,
+    "estado": "OK"
+  },
+  "recursos_m7_m8": {
+    "total_ejecuciones": 203,
+    "ejecuciones_con_credito": 192,
+    "ejecuciones_sin_credito": 11,
+    "causas_sin_credito": {
+      "Abort triggered": 4,
+      "ModelThrottleError": 7
+    },
+    "creditos_totales": 7080.02,
+    "horas_totales": 47.14,
+    "bloques_tabla_a3": {
+      "U1_U2": {
+        "ejecuciones": 65,
+        "creditos": 4020.44,
+        "horas": 19.15
+      },
+      "cambio_OTLP_total": {
+        "ejecuciones": 77,
+        "creditos": 1821.05,
+        "horas": 23.8
+      },
+      "cambio_OTLP_preparacion_revision": {
+        "ejecuciones": 59,
+        "creditos": 657.63,
+        "horas": 2.64
+      },
+      "cambio_OTLP_implementacion_pruebas": {
+        "ejecuciones": 15,
+        "creditos": 1138.39,
+        "horas": 21.08
+      },
+      "cambio_OTLP_retorno_u3": {
+        "ejecuciones": 3,
+        "creditos": 25.04,
+        "horas": 0.08
+      },
+      "resto": {
+        "ejecuciones": 61,
+        "creditos": 1238.52,
+        "horas": 4.19
+      }
+    },
+    "finalidad_m7_global": {
+      "construccion_pruebas": {
+        "n": 39,
+        "creditos": 4353.37,
+        "pct": 61.5
+      },
+      "gestion_proceso": {
+        "n": 122,
+        "creditos": 2669.53,
+        "pct": 37.7
+      },
+      "auxiliar_sin_herramientas": {
+        "n": 42,
+        "creditos": 57.12,
+        "pct": 0.8
+      }
+    },
+    "desglose_42_auxiliares": {
+      "consulta_deliberacion": {
+        "n": 23,
+        "creditos": 42.53
+      },
+      "configuracion_modelos_team": {
+        "n": 6,
+        "creditos": 12.66
+      },
+      "operacion_git": {
+        "n": 2,
+        "creditos": 1.93
+      },
+      "sin_partida_error_o_cancelacion": {
+        "n": 11,
+        "creditos": 0.0
+      }
+    },
+    "sensibilidad_42_auxiliares_pp": {
+      "global_pp": 0.8,
+      "u1_u2_cierres_normales_pp": 0.5,
+      "cambio_otlp_pp": 1.0
+    },
+    "gestion_proceso_pct": {
+      "u1_u2_bruto": 23.2,
+      "u1_u2_cierres_normales": 34.1,
+      "cambio_otlp": 43.8,
+      "resto": 75.7
+    },
+    "delegacion_focal": {
+      "ejecuciones_focales": 142,
+      "con_subagentes": 45,
+      "pct_ejecuciones": 31.7,
+      "pct_creditos": 84.7
+    },
+    "solo_revisores": {
+      "ejecuciones": 31,
+      "creditos": 1652.16,
+      "pct_total": 23.3
+    },
+    "herramientas_conductor": 3597,
+    "llamadas_api_conductor_focal": {
+      "U1_U2": 778,
+      "cambio_OTLP": 715
+    }
+  },
+  "subagentes": {
+    "total_subagentes": 117,
+    "estados": {
+      "success": 111,
+      "error": 6
+    },
+    "modelos_total": {
+      "claude-opus-5.5": 65,
+      "claude-sonnet-5.5": 23,
+      "claude-haiku-5.5": 29
+    },
+    "modelos_por_cohorte": {
+      "resto": {
+        "claude-opus-5.5": 20,
+        "claude-sonnet-5.5": 1,
+        "claude-haiku-5.5": 4
+      },
+      "U1_U2": {
+        "claude-opus-5.5": 33,
+        "claude-sonnet-5.5": 8,
+        "claude-haiku-5.5": 3
+      },
+      "cambio_OTLP": {
+        "claude-opus-5.5": 12,
+        "claude-haiku-5.5": 22,
+        "claude-sonnet-5.5": 14
+      }
+    },
+    "herramientas_total": 7341,
+    "herramientas_totales_con_conductor": 10938,
+    "herramientas_por_cohorte": {
+      "resto": 799,
+      "U1_U2": 3857,
+      "cambio_OTLP": 2685
+    },
+    "herramientas_estados": {
+      "approved": 5059,
+      "completed": 2140,
+      "failed": 128,
+      "denied": 14
+    },
+    "denegaciones_por_categoria": {
+      "regla_perfil_subagente_aidlc_engine": 9,
+      "advertencia_proceso_segundo_plano": 3,
+      "error_parseo_shell": 2
+    },
+    "kiro_log_cobertura": 103,
+    "llamadas_api_total": 4057,
+    "llamadas_api_por_cohorte": {
+      "U1_U2": 2011,
+      "resto": 231,
+      "cambio_OTLP": 1815
+    },
+    "pct_llamadas_api_subagentes_focal": {
+      "U1_U2": 72.1,
+      "cambio_OTLP": 71.7
+    },
+    "payload_pico_chars": {
+      "mediana": 532603,
+      "maximo": 2244959
+    },
+    "autocompactaciones_subagentes": {
+      "total": 1,
+      "ordinal_padre": 65,
+      "pct_proyectado": 80.17
+    }
+  },
+  "auditoria_m1_m2_m4": {
+    "tabla_a2": {
+      "bloqueos_plan_aprobado": 9,
+      "bloqueos_review_freeze": 29,
+      "aprobaciones_compuertas": 18,
+      "devoluciones_compuertas": 11,
+      "guardas_cedidas": 118,
+      "cambios_aceptados_relaxed": 4,
+      "sensores_advisory": 269,
+      "informes_revisores": 44,
+      "invalidaciones_otlp": 23,
+      "reactivaciones_flujo": 13
+    },
+    "revisiones_m4": {
+      "total": 44,
+      "READY": 38,
+      "NOT_READY": 6,
+      "ready_con_major": 34,
+      "ready_con_major_activos": 30
+    }
+  },
+  "fidelidad_y_continuidad_m3_m6": {
+    "fidelidad_m3": {
+      "U1_U2_humanos": 20,
+      "U1_U2_concordantes": 20,
+      "cambio_OTLP_humanos": 32,
+      "cambio_OTLP_concordantes": 30,
+      "cambio_OTLP_anomalos": 2,
+      "excluidos_automaticos": 6
+    },
+    "continuidad_m6_tabla_5_1": {
+      "total": 13,
+      "situados_correctamente": 9,
+      "U1_U2": {
+        "etapa_y_unidad_esperadas": 4,
+        "sin_respuesta": 1,
+        "inicio_de_otra_unidad": 1,
+        "desvio_u2_a_u3_tras_park": 1
+      },
+      "cambio_OTLP": {
+        "etapa_diseno_esperada": 3,
+        "paso_exacto_codigo": 2,
+        "desvio_u13_a_u9_redirigido_u3": 1
+      }
+    },
+    "continuidad_m6_tabla_5_2": {
+      "U1_U2": {
+        "total": 47,
+        "avance_directo": 44,
+        "redireccion_unidad": 0,
+        "consulta_ajuste_o_espera": 3,
+        "pct_avance_directo": 93.6
+      },
+      "cambio_OTLP": {
+        "total": 64,
+        "avance_directo": 41,
+        "redireccion_unidad": 1,
+        "consulta_ajuste_o_espera": 22,
+        "pct_avance_directo": 64.1,
+        "pct_consultas_esperas": 34.4
+      }
+    }
+  },
+  "contexto_m9": {
+    "sesiones_activas": 29,
+    "sesiones_comparables": 27,
+    "parte_a_pct": {
+      "primera_lectura": {
+        "media": 7.3,
+        "min": 6.8,
+        "max": 7.6
+      },
+      "primeros_5min": {
+        "media": 16.0,
+        "min": 7.3,
+        "max": 36.9
+      },
+      "cierre": {
+        "media": 40.7,
+        "min": 7.5,
+        "max": 79.6
+      },
+      "sesiones_ge_20pct_5min": 8,
+      "activas_min5_mediana": 21.39,
+      "activas_min5_media": 23.41
+    },
+    "parte_b_lecturas_5min": {
+      "sesiones_con_lecturas": 18,
+      "lecturas_total": 426,
+      "relecturas": 190,
+      "mb_total": 4.4,
+      "categorias": {
+        "protocolos_y_etapas_aidlc": {
+          "lecturas": 193,
+          "mb": 2.44,
+          "pct_bytes": 55.4
+        },
+        "artefactos_inception": {
+          "lecturas": 99,
+          "mb": 1.0,
+          "pct_bytes": 22.7
+        },
+        "artefactos_construction": {
+          "lecturas": 36,
+          "mb": 0.3,
+          "pct_bytes": 6.8
+        },
+        "otros_archivos_y_salidas": {
+          "lecturas": 98,
+          "mb": 0.66,
+          "pct_bytes": 15.1
+        }
+      }
+    },
+    "parte_c_tramos": {
+      "1_9": {
+        "archivos_media": 136,
+        "n_inicial": 8,
+        "inicio_pct_media": 7.25
+      },
+      "10_19": {
+        "archivos_media": 294,
+        "n_inicial": 9,
+        "inicio_pct_media": 7.33
+      },
+      "20_29": {
+        "archivos_media": 360,
+        "n_inicial": 10,
+        "inicio_pct_media": 7.41
+      }
+    }
+  }
+}
