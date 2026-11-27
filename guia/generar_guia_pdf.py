@@ -49,7 +49,8 @@ def diagram(m):
     lines = m.group(1).strip().splitlines()
     _orientation = lines.pop(0).split()[-1]
     nodes, edges = {}, []
-    if any(l.strip().startswith("subgraph ") for l in lines):
+    is_subgraph = any(l.strip().startswith("subgraph ") for l in lines)
+    if is_subgraph:
         groups = {}
         group = None
         for line in lines:
@@ -87,19 +88,18 @@ def diagram(m):
             edges.append(f'{a} -> {b}' + (f' [label={quote(" " + e[2] + " ")}]' if e[2] else '') + ';')
 
     assert all(re.split(r"\s+", e)[0] in nodes for e in edges)
-    rankdir = "TB"
+    rankdir = "LR" if is_subgraph else "TB"
     ranks = {
-        2: [["A", "B"], ["R", "D"], ["E", "F", "G"]],
-        3: [["C", "D"], ["E", "F"], ["G", "H", "I"]],
-        4: [["N", "L"], ["N1", "L1"], ["N2", "L2"]],
+        2: [["C", "D"], ["E", "F"], ["G", "H", "I"]],
+        3: [["N", "L"], ["N1", "L1"], ["N2", "L2"]],
     }.get(number, [])
 
     header = (
         f'digraph G {{ graph [rankdir={rankdir}, bgcolor="white", '
-        f'pad=0.12, nodesep=0.32, ranksep=0.30, splines=true];'
+        f'pad=0.10, nodesep=0.28, ranksep=0.28, splines=true];'
     )
-    node_style = 'node [fontname="Liberation Sans", fontsize=13, margin="0.16,0.10"];'
-    edge_style = 'edge [fontname="Liberation Sans", fontsize=11.5, color="#486581", fontcolor="#334E68", arrowsize=0.70, penwidth=1.1];'
+    node_style = 'node [fontname="Liberation Sans", fontsize=12.5, margin="0.14,0.09"];'
+    edge_style = 'edge [fontname="Liberation Sans", fontsize=11, color="#486581", fontcolor="#334E68", arrowsize=0.68, penwidth=1.1];'
     body = [f'{k} [{node_attrs(shape, label)}];' for k, (shape, label) in nodes.items()]
     body.extend("{rank=same; " + "; ".join(rank) + ";}" for rank in ranks)
     name = f"figura-{number:02d}"
@@ -112,8 +112,8 @@ def diagram(m):
         "dot", "-Tplain", name + ".dot", stdout=subprocess.PIPE, text=True
     ).stdout.splitlines()[0].split()
     w, h = float(plain[2]), float(plain[3])
-    max_h = 4.55 if number == 1 else 3.95
-    width = min(6.25, max_h * w / h)
+    max_h = 3.85 if number == 1 else (1.85 if is_subgraph else 3.35)
+    width = min(6.10, max_h * w / h)
     caption = m.group(2).strip()
     assert caption.startswith(f"Figura {number}. "), caption
     return f"\n![{caption.split('. ', 1)[1]}]({name}.pdf){{width={width:.2f}in}}\n"
@@ -134,22 +134,33 @@ assert chr(96) * 3 + "mermaid" not in s
 title, _, rest = s.partition("\n")
 assert title.startswith("# ")
 
-# Split intro block (before first ## section) so the cover page holds title, intro and TOC cleanly.
-first_h2 = re.search(r'(?m)^## ', rest)
-assert first_h2, "Expected at least one level-2 heading"
-intro_raw = rest[: first_h2.start()].strip()
-# Drop the redundant bold subtitle line (already rendered in PDF title block)
+# Split intro block (before first Part or ## section) so Page 1 holds title, scope and TOC cleanly.
+first_div = re.search(r'(?m)^#{1,2} ', rest)
+assert first_div, "Expected at least one Part or level-2 heading"
+intro_raw = rest[: first_div.start()].strip()
 intro_lines = [l for l in intro_raw.splitlines() if not l.startswith("**Morris & Opazo")]
 intro_md = "\n".join(intro_lines).strip()
-body_md = rest[first_h2.start() :]
-# Start the Quick-Reference Sheet (Section 8) cleanly on its own printable final page.
+body_md = rest[first_div.start() :]
+
+# Render Part headers (# Parte I... / # Parte II...) with clean banners and page break before Parte II.
+def replace_part(match):
+    label = match.group(1).strip()
+    prefix = "\\clearpage\n\n" if not label.startswith("Parte I.") else ""
+    return f"{prefix}\\guiaparte{{{label}}}\n"
+
+body_md = re.sub(r'(?m)^# (Parte [IVX]+\. [^\n]+)$', replace_part, body_md)
+
+# Start Section 7 (worked example) and Section 8 (printable quick-reference sheet) cleanly on their own pages.
+body_md = re.sub(r'(?m)^## 7\. ', r'\\clearpage\n\n## 7. ', body_md, count=1)
 body_md = re.sub(r'(?m)^## 8\. ', r'\\clearpage\n\n## 8. ', body_md, count=1)
-# Prevent breaking the subagent model flag across lines in the Section 8 command table.
+
+# Prevent breaking the subagent model flag across lines in Section 8 command table.
 body_md = body_md.replace(
     "`/model set-current-as-default` (Kiro CLI)",
     r"\texttt{/model}\newline\mbox{\texttt{set-current-as-default}} (Kiro CLI)",
 )
-# Prevent hyphen line-breaks inside long CLI flags (--over-unfinished-review, /aidlc --status, etc.).
+
+
 def protect_cli_flags(match):
     code = match.group(1)
     if "--" not in code:
@@ -164,11 +175,12 @@ def protect_cli_flags(match):
             rendered.append(r"\texttt{" + esc + r"}")
     return " ".join(rendered)
 
+
 body_md = re.sub(r"`([^`\n]+)`", protect_cli_flags, body_md)
 
 render_md = (
     intro_md
-    + "\n\n\\vspace{6pt}\n\\tableofcontents\n\\clearpage\n\n"
+    + "\n\n\\vspace{4pt}\n\\tableofcontents\n\\clearpage\n\n"
     + body_md
 )
 (out / "guia-render.md").write_text(render_md, encoding="utf-8")
@@ -195,18 +207,25 @@ render_md = (
 }
 \makeatother
 
+\newcommand{\guiaparte}[1]{%
+  \par\noindent\colorbox{moNavy}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \vspace{3pt}\hspace{4pt}{\large\bfseries\color{white}#1}\vspace{3pt}}}%
+  \phantomsection\addcontentsline{toc}{part}{\color{moNavy}#1}%
+  \par\vspace{8pt}
+}
+
 \usepackage{titlesec}
 \titleformat{\section}{\Large\bfseries\color{moNavy}}{\thesection}{0.6em}{}[\vspace{2pt}{\color{moBorder}\titlerule[0.6pt]}]
 \titleformat{\subsection}{\large\bfseries\color{moSlate}}{\thesubsection}{0.5em}{}
 \titleformat{\subsubsection}{\normalsize\bfseries\color{moSlate}}{\thesubsubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{14pt}{6pt}
-\titlespacing*{\subsection}{0pt}{11pt}{4pt}
-\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3.5pt}
+\titlespacing*{\subsubsection}{0pt}{7pt}{2.5pt}
 
 \usepackage{fancyhdr}
 \usepackage{float}
 \usepackage{caption}
-\captionsetup{font={small,it},labelfont={bf,normalfont,color=moNavy},skip=6pt}
+\captionsetup{font={small,it},labelfont={bf,normalfont,color=moNavy},skip=5pt}
 \floatplacement{figure}{H}
 
 \usepackage{tikz}
@@ -216,7 +235,7 @@ render_md = (
 }{%
   \end{minipage}\end{lrbox}%
   \noindent\begin{tikzpicture}
-    \node[fill=moShade,inner xsep=9pt,inner ysep=7pt,anchor=north west] (b) {\usebox{\moquotebox}};
+    \node[fill=moShade,inner xsep=9pt,inner ysep=6.5pt,anchor=north west] (b) {\usebox{\moquotebox}};
     \fill[moNavy] (b.north west) rectangle ([xshift=2.8pt]b.south west);
   \end{tikzpicture}\par\vspace{4pt}%
 }
@@ -225,18 +244,18 @@ render_md = (
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{etoolbox}
-\AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.20}}
+\AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.16}}
 
 \usepackage{microtype}
 \pagestyle{fancy}
 \fancyhf{}
 \lhead{\small\color{moSlate} Morris \& Opazo}
-\rhead{\small\color{moSlate} Guía inicial de adopción de AI-DLC (v2.11.2)}
+\rhead{\small\color{moSlate} Guía inicial de adopción de AI-DLC}
 \cfoot{\small\color{moSlate}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{moBorder}\leaders\hrule height \headrulewidth\hfill}}
 \setlength{\headheight}{15pt}
-\setlength{\parskip}{4.5pt}
+\setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{2.5em}
 
@@ -251,12 +270,12 @@ run(
     "guia-render.md",
     "--from=markdown+gfm_auto_identifiers+link_attributes",
     "--pdf-engine=xelatex",
-    "--toc-depth=2",
+    "--toc-depth=1",
     "-M", "title=" + title[2:],
-    "-M", "author=Morris & Opazo · Primera edición · Referencia AI-DLC Workflows v2.11.2",
+    "-M", "author=Morris & Opazo · Primera edición · Referencia AI-DLC Workflows",
     "-M", "date=",
     "-M", "lang=es-CL",
-    "-V", "geometry:margin=20mm",
+    "-V", "geometry:margin=19mm",
     "-V", "papersize:a4",
     "-V", "fontsize=10pt",
     "-V", "mainfont=Liberation Sans",
