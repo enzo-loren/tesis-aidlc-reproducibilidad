@@ -1,7 +1,12 @@
 {
-  "version": "1.0.0",
-  "descripcion": "Huellas SHA-256 y conteo de filas de las tablas sanitizadas del estudio de caso AI-DLC v2.11.2 / Kiro CLI 2.35.1",
+  "version": "1.1.0",
+  "descripcion": "Huellas SHA-256 y conteo de filas de las 12 tablas sanitizadas del estudio de caso AI-DLC v2.11.2 / Kiro CLI 2.35.1 (incluye auditoría ciega IRR)",
   "archivos": {
+    "concordancia-irr.tsv": {
+      "sha256": "c234a465718abb326ba153e800463889771b9fd894529bbc7f679c33c669f025",
+      "bytes": 899,
+      "filas": 56
+    },
     "contexto-m9-lecturas-5min.tsv": {
       "sha256": "484082ba344813cf7f7f2e7f286a3d2545d5abecc8e8db4eb6facc505abca221",
       "bytes": 249,

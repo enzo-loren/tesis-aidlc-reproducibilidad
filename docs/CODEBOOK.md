@@ -1,6 +1,6 @@
 # Libro de códigos (Codebook) — Métricas M3, M6 y M7
 
-Este documento especifica las reglas de codificación aplicadas a las métricas que requieren clasificación analítica o cotejo semántico en el estudio de caso (**M3**, **M6** y **M7**), junto con el análisis de sensibilidad de las 42 ejecuciones auxiliares y dos ejemplos de frontera sanitizados por métrica.
+Este documento especifica las reglas de codificación aplicadas a las métricas que requieren clasificación analítica o cotejo semántico en el estudio de caso (**M3**, **M6** y **M7**), pre-etiquetadas con apoyo del modelo **GPT Sol 5.6** y auditadas mediante recodificación humana a ciegas, junto con el análisis de sensibilidad de las 42 ejecuciones auxiliares y dos ejemplos de frontera sanitizados por métrica.
 
 > **Nota sobre numeración:** en el trabajo de análisis interno previo a la consolidación del informe, M6 correspondía a las etiquetas históricas M7 (reanudación) y M9 (cierres con trabajo pendiente), y M7 correspondía a la etiqueta histórica M11 (actividad/créditos). Las tablas de este repositorio adoptan la numeración definitiva del informe (Anexo A, Tabla A.1).
 
@@ -108,3 +108,24 @@ Si en el extremo conservador **el 100 %** de los créditos de las ejecuciones `a
 2. **Frontera `construccion_pruebas` con terminación fallida (`ordinal 65` y `77`, episodio `U1_U2`):**
    - *Situación:* dos ejecuciones prolongadas de construcción delegan trabajo a subagentes desarrolladores sobre código y pruebas, acumulan `1.282,53` créditos (`547,63` y `734,90` créditos) y terminan con `motivo_cierre = error`.
    - *Codificación:* se clasifican en `construccion_pruebas` (porque reflejan actividad observable de construcción, no éxito de entrega) y se reporta tanto la proporción bruta de U1/U2 (`23,2 %` proceso) como la proporción sobre los 59 cierres normales (`34,1 %` proceso), transparentando el impacto de las fallas prolongadas.
+
+---
+
+## 4. Auditoría ciega de concordancia inter-codificador (`datos/concordancia-irr.tsv`, Tabla A.3)
+
+Para comprobar la consistencia del pre-etiquetado diferido asistido por **GPT Sol 5.6**, el autor recodificó a ciegas una muestra estratificada de **56 unidades** (semilla reproducible `20261127`: `16` de M3, `24` de M6 y `16` de M7), ocultando tanto las etiquetas de referencia como el nombre de la cohorte. Se calcularon el acuerdo observado, el coeficiente $\kappa$ de Cohen (1960) y el índice AC1 de Gwet (2008), interpretados según las bandas de Landis y Koch (1977):
+
+| Bloque | $n$ | Categorías ($q$) | Acuerdos | % Acuerdo | $\kappa$ de Cohen | AC1 de Gwet | Banda AC1 (Landis & Koch) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **M3** (fidelidad en auditoría) | 16 | 2 | 14 | 87,50 % | 0,0000* | 0,8584 | Casi perfecta (0,81–1,00) |
+| **M6** (continuación tras cierres) | 24 | 3 | 20 | 83,33 % | 0,6883 | 0,7730 | Sustancial (0,61–0,80) |
+| **M7** (finalidad y frontera auxiliar) | 16 | 3 | 16 | 100,00 % | 1,0000 | 1,0000 | Casi perfecta (0,81–1,00) |
+| **Global / promedio ponderado** | **56** | — | **50** | **89,29 %** | **0,5807** | **0,8623** | **Casi perfecta (0,81–1,00)** |
+
+### Adjudicación de las 6 discrepancias
+
+- **M3 (2 discrepancias; 14/14 en confirmados):** ambas divergencias coinciden exactamente con los dos registros `anomalo_indeterminado` del cambio OTLP (libertad implícita en consulta abierta y errata humana `Q1/Q2` sobre preguntas `Q5/Q6`). Debido a la distribución marginal ciega (`16` confirmados / `0` ambiguos frente a `14/2` en referencia), el acuerdo esperado por azar de Cohen sube a $P_e = 0,8750$ y anula $\kappa$ pese al `87,50 %` de acuerdo observado (paradoja de prevalencia; Gwet, 2008). En adjudicación se mantuvo la clasificación conservadora de referencia (`30/32`) para preservar la auditabilidad textual estricta del libro de códigos.
+- **M6 (4 discrepancias; 10/10 en U1/U2, 10/14 en cambio OTLP):** las cuatro divergencias se concentraron en casos limítrofes de OTLP (dos casos compensados entre cierre con espera de compuerta y ejecución multi-paso cancelada, más dos turnos de ajuste de configuración y consulta de ruta U9/U3). Los marginales se mantienen estables (`14/1/9` en referencia frente a `12/1/11` en ciego), conservando intacto el contraste entre U1/U2 y el cambio OTLP.
+- **M7 (0 discrepancias):** acuerdo del `100,00 %` (`4/4` construcción, `4/4` proceso y `8/8` auxiliar), respaldando la regla determinista de la frontera auxiliar.
+
+La tabla sanitizada `datos/concordancia-irr.tsv` contiene exclusivamente `item_id`, `bloque`, `etiqueta_referencia`, `etiqueta_humano` y `acuerdo` (cero prompts y cero notas privadas), y todas sus métricas se recalculan determinísticamente mediante `python3 scripts/verificar_todo.py`.

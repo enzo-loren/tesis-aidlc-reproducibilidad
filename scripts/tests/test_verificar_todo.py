@@ -35,6 +35,7 @@ class TestReproducibilidad(unittest.TestCase):
         resumen_path = RESULTADOS / "resumen_verificado.json"
         self.assertTrue(resumen_path.exists())
         resumen = json.loads(resumen_path.read_text(encoding="utf-8"))
+        self.assertEqual(resumen["manifiesto"]["archivos_verificados"], 12)
         self.assertEqual(resumen["recursos_m7_m8"]["total_ejecuciones"], 203)
         self.assertEqual(resumen["recursos_m7_m8"]["creditos_totales"], 7080.02)
         self.assertEqual(resumen["recursos_m7_m8"]["horas_totales"], 47.14)
@@ -46,6 +47,14 @@ class TestReproducibilidad(unittest.TestCase):
         self.assertEqual(resumen["subagentes"]["llamadas_api_total"], 4057)
         self.assertEqual(resumen["subagentes"]["llamadas_api_por_subagente"]["mediana"], 26)
         self.assertEqual(resumen["subagentes"]["autocompactaciones_subagentes"]["pct_proyectado"], 80.17)
+        self.assertEqual(resumen["concordancia_irr"]["n_total"], 56)
+        self.assertEqual(resumen["concordancia_irr"]["acuerdos"], 50)
+        self.assertEqual(resumen["concordancia_irr"]["acuerdo_pct"], 89.29)
+        self.assertEqual(resumen["concordancia_irr"]["cohen_kappa_ponderado"], 0.5807)
+        self.assertEqual(resumen["concordancia_irr"]["gwet_ac1_ponderado"], 0.8623)
+        self.assertEqual(resumen["concordancia_irr"]["bloques"]["M3"]["gwet_ac1"], 0.8584)
+        self.assertEqual(resumen["concordancia_irr"]["bloques"]["M6"]["cohen_kappa"], 0.6883)
+        self.assertEqual(resumen["concordancia_irr"]["bloques"]["M7"]["cohen_kappa"], 1.0)
 
     def test_auditar_sanitizacion_exit_cero(self) -> None:
         proc = subprocess.run(
@@ -102,6 +111,12 @@ class TestReproducibilidad(unittest.TestCase):
             self.assertIn(int(r["ordinal_inicio"]), ordinales)
         for r in cierres:
             self.assertIn(int(r["ordinal_cierre"]), ordinales)
+
+        # Integridad de la tabla sanitizada de concordancia ciega IRR
+        irr = leer_tsv("concordancia-irr.tsv")
+        self.assertEqual(len(irr), 56)
+        self.assertEqual(len({r["item_id"] for r in irr}), 56)
+        self.assertEqual({r["bloque"] for r in irr}, {"M3", "M6", "M7"})
 
     def test_instrumento_compila_y_sin_caso_fijo(self) -> None:
         for script in ("registrar.py", "recolectar.py"):

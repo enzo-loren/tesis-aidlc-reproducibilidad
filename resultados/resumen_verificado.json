@@ -1,6 +1,6 @@
 {
   "manifiesto": {
-    "archivos_verificados": 11,
+    "archivos_verificados": 12,
     "estado": "OK"
   },
   "recursos_m7_m8": {
@@ -400,6 +400,45 @@
         "archivos_media": 360,
         "n_inicial": 10,
         "inicio_pct_media": 7.41
+      }
+    }
+  },
+  "concordancia_irr": {
+    "n_total": 56,
+    "acuerdos": 50,
+    "acuerdo_pct": 89.29,
+    "cohen_kappa_ponderado": 0.5807,
+    "gwet_ac1_ponderado": 0.8623,
+    "bloques": {
+      "M3": {
+        "n": 16,
+        "q": 2,
+        "acuerdos": 14,
+        "acuerdo_pct": 87.5,
+        "pe_cohen": 0.875,
+        "cohen_kappa": 0.0,
+        "pe_gwet_ac1": 0.1172,
+        "gwet_ac1": 0.8584
+      },
+      "M6": {
+        "n": 24,
+        "q": 3,
+        "acuerdos": 20,
+        "acuerdo_pct": 83.33,
+        "pe_cohen": 0.4653,
+        "cohen_kappa": 0.6883,
+        "pe_gwet_ac1": 0.2656,
+        "gwet_ac1": 0.773
+      },
+      "M7": {
+        "n": 16,
+        "q": 3,
+        "acuerdos": 16,
+        "acuerdo_pct": 100.0,
+        "pe_cohen": 0.375,
+        "cohen_kappa": 1.0,
+        "pe_gwet_ac1": 0.3125,
+        "gwet_ac1": 1.0
       }
     }
   }
