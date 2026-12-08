@@ -1,6 +1,6 @@
 {
   "manifiesto": {
-    "archivos_verificados": 12,
+    "archivos_verificados": 15,
     "estado": "OK"
   },
   "recursos_m7_m8": {
@@ -88,19 +88,44 @@
     "sensibilidad_42_auxiliares_pp": {
       "global_pp": 0.8,
       "u1_u2_cierres_normales_pp": 0.5,
-      "cambio_otlp_pp": 1.0
+      "cambio_otlp_pp": 1.0,
+      "cambio_otlp_exacta_pp": 1.042
+    },
+    "densidad_creditos_por_hora": {
+      "gestion_proceso_cr_h": 273.98,
+      "construccion_pruebas_cr_h": 117.26,
+      "razon_gestion_sobre_construccion": 2.34,
+      "construccion_otlp_12_turnos_cr_h": 48.57,
+      "auxiliar_facturado_31_turnos_cr_h": 231.42
+    },
+    "conductor_fuera_ventanas_delegadas": {
+      "turnos_delegados": 68,
+      "horas_turnos_delegados": 42.9,
+      "horas_fuera_ventanas": 10.45,
+      "pct_fuera_ventanas": 24.3,
+      "mediana_pct_por_turno": 50.1
     },
     "gestion_proceso_pct": {
       "u1_u2_bruto": 23.2,
       "u1_u2_cierres_normales": 34.1,
+      "u1_u2_cierres_normales_creditos": 932.81,
       "cambio_otlp": 43.8,
       "resto": 75.7
     },
     "delegacion_focal": {
       "ejecuciones_focales": 142,
+      "ejecuciones_focales_con_credito": 136,
       "con_subagentes": 45,
+      "sin_subagentes_con_credito": 91,
       "pct_ejecuciones": 31.7,
-      "pct_creditos": 84.7
+      "creditos_focales": 5841.5,
+      "creditos_con_subagentes": 4950.05,
+      "pct_creditos": 84.7,
+      "mediana_creditos_con_subagentes": 46.79,
+      "media_creditos_con_subagentes": 110.0,
+      "mediana_creditos_sin_subagentes": 5.33,
+      "media_creditos_sin_subagentes": 9.8,
+      "cociente_medianas": 8.8
     },
     "solo_revisores": {
       "ejecuciones": 31,
@@ -245,6 +270,19 @@
       "advertencia_proceso_segundo_plano": 3,
       "error_parseo_shell": 2
     },
+    "denegaciones_aidlc_engine_por_rol": {
+      "composer": 1,
+      "reviewer": 7,
+      "dev": 1
+    },
+    "subagentes_unicos_denegados": {
+      "total": 12,
+      "pct_total": 10.3,
+      "aidlc_engine": 9,
+      "pct_aidlc_engine": 7.7,
+      "revisores_aidlc_engine": 7,
+      "pct_revisores_aidlc_engine": 15.9
+    },
     "kiro_log_cobertura": 103,
     "llamadas_api_total": 4057,
     "llamadas_api_por_subagente": {
@@ -272,7 +310,7 @@
     }
   },
   "auditoria_m1_m2_m4": {
-    "tabla_a3": {
+    "tabla_a4": {
       "bloqueos_plan_aprobado": 9,
       "bloqueos_review_freeze": 29,
       "aprobaciones_compuertas": 18,
@@ -284,12 +322,85 @@
       "invalidaciones_otlp": 23,
       "reactivaciones_flujo": 13
     },
+    "guardas_regimen": {
+      "bloqueados_total": 38,
+      "cedidos_total": 118,
+      "disparos_total": 156,
+      "tasa_cesion_global_pct": 75.6,
+      "activas_strict_bloqueadas": 36,
+      "tramo_intermedio_cesion_pct": 53.8,
+      "relaxed_cesion_pct": 98.2
+    },
+    "compuertas_m1": {
+      "total": 29,
+      "por_tipo_decision": {
+        "aprobada_humana": 14,
+        "request_changes": 8,
+        "reopen_redo": 2,
+        "aprobada_autonoma": 4,
+        "reopen_jump": 1
+      },
+      "inception_central_humanas": 16,
+      "inception_central_request_changes": 8,
+      "inception_central_devolucion_pct": 50.0,
+      "code_generation_humanas": 4,
+      "code_generation_request_changes": 0
+    },
+    "checkpoints_m2": {
+      "total": 23,
+      "por_unidad": {
+        "u1-s0-esqueleto": 16,
+        "u2-s0-fundacion": 3,
+        "u13-s0-otlp": 4
+      },
+      "por_exit_code": {
+        "0": 9,
+        "1": 2,
+        "2": 12
+      },
+      "evidence_unchanged": {
+        "si": 18,
+        "no_capturado_json": 4,
+        "no": 1
+      },
+      "verified": {
+        "no": 15,
+        "si": 8
+      },
+      "causa_invalidez": {
+        "fallo_comando": 14,
+        "verificado": 8,
+        "mutacion_concurrente": 1
+      },
+      "tasa_invalidez_pct": 65.2,
+      "mutacion_concurrente_ids": [
+        "CP22"
+      ]
+    },
     "revisiones_m4": {
       "total": 44,
+      "hallazgos_total": 582,
+      "hallazgos_activos": 454,
+      "hallazgos_activos_pct": 78.0,
+      "major_total": 125,
+      "major_activos_total": 82,
+      "major_activos_pct": 65.6,
       "READY": 38,
       "NOT_READY": 6,
       "ready_con_major": 34,
-      "ready_con_major_activos": 30
+      "ready_con_major_activos": 30,
+      "ready_con_major_activos_pct": 78.9,
+      "ready_major_activos_total": 60,
+      "ready_con_3_major_activos": 4,
+      "ready_con_3_major_activos_pct": 10.5,
+      "ready_con_3_major_activos_ids": [
+        "REV22",
+        "REV38",
+        "REV40",
+        "REV42"
+      ],
+      "not_ready_con_3_major_activos": 2,
+      "not_ready_con_4_major_activos": 4
     }
   },
   "fidelidad_y_continuidad_m3_m6": {
@@ -299,6 +410,9 @@
       "cambio_OTLP_humanos": 32,
       "cambio_OTLP_concordantes": 30,
       "cambio_OTLP_anomalos": 2,
+      "concordantes_total": 50,
+      "concordantes_opciones_numeradas": 34,
+      "concordantes_literales_o_normalizadas": 11,
       "excluidos_automaticos": 6
     },
     "continuidad_m6_tabla_5_1": {
@@ -360,7 +474,8 @@
     "parte_b_lecturas_5min": {
       "sesiones_con_lecturas": 18,
       "lecturas_total": 426,
-      "relecturas": 190,
+      "archivos_distintos_pares": 236,
+      "segmentos_paginados": 190,
       "mb_total": 4.4,
       "categorias": {
         "protocolos_y_etapas_aidlc": {
@@ -409,6 +524,13 @@
     "acuerdo_pct": 89.29,
     "cohen_kappa_ponderado": 0.5807,
     "gwet_ac1_ponderado": 0.8623,
+    "subtotal_cualitativo_m3_m6": {
+      "n": 40,
+      "acuerdos": 34,
+      "acuerdo_pct": 85.0,
+      "cohen_kappa_ponderado": 0.413,
+      "gwet_ac1_ponderado": 0.807
+    },
     "bloques": {
       "M3": {
         "n": 16,

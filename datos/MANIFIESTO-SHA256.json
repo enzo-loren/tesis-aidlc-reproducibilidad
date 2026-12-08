@@ -1,7 +1,17 @@
 {
-  "version": "1.1.0",
-  "descripcion": "Huellas SHA-256 y conteo de filas de las 12 tablas sanitizadas del estudio de caso AI-DLC v2.11.2 / Kiro CLI 2.35.1 (incluye auditoría ciega IRR)",
+  "version": "2.0.0",
+  "descripcion": "Huellas SHA-256 y conteo de filas de las 15 tablas sanitizadas (130 campos) del estudio de caso AI-DLC v2.11.2 / Kiro CLI 2.35.1",
   "archivos": {
+    "checkpoints-verificacion.tsv": {
+      "sha256": "dbc402ed7440df38031c3708ad80533f56c10d3e42eb17851a100d7235f4e6e2",
+      "bytes": 1092,
+      "filas": 23
+    },
+    "compuertas-m1.tsv": {
+      "sha256": "123568f4717e26e5eed7c70aa193fdb5da15c7e7e104ccdaf84bde183161ed52",
+      "bytes": 2142,
+      "filas": 29
+    },
     "concordancia-irr.tsv": {
       "sha256": "c234a465718abb326ba153e800463889771b9fd894529bbc7f679c33c669f025",
       "bytes": 899,
@@ -28,8 +38,8 @@
       "filas": 13
     },
     "controles-auditoria.tsv": {
-      "sha256": "0541ce9065dda876ddff2bb604c1b99cba9d0ede709434dabf63f9ca885bd255",
-      "bytes": 2398,
+      "sha256": "a9a5831922e94cd60407b6481e344190929d0520bf3ba74e46dea2c0e2c44518",
+      "bytes": 2522,
       "filas": 18
     },
     "ejecuciones-sin-credito.tsv": {
@@ -46,6 +56,11 @@
       "sha256": "d56d87db3f3229051d4e871a31a6010d415cbbe531684a094206cf6f5ab6ebb2",
       "bytes": 6365,
       "filas": 58
+    },
+    "guardas-regimen.tsv": {
+      "sha256": "f12f54fb4a8b64166df9e55e008ceb849cdff005f71e3917f7dc297b00ad5907",
+      "bytes": 338,
+      "filas": 6
     },
     "revisiones-m4.tsv": {
       "sha256": "6153cc5e3d15cb3f8e279720935d57c03fe1aa6dc929507f2b8e6b872316d081",

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: 1080px 510px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 510px; background: #FFFFFF;
+    font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden;
+  }
+  .page { width: 1080px; height: 510px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .top { display: grid; grid-template-columns: 1.38fr 1fr; gap: 28px; }
+  .sec-title { font-size: 13px; font-weight: 700; color: #0F172A; }
+  .sec-sub { font-size: 10.5px; color: #64748B; margin-top: 2px; margin-bottom: 11px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .card {
+    border: 1px solid #CBD5E1; border-top: 3px solid #0F172A; background: #FFFFFF;
+    padding: 10px 12px;
+  }
+  .card.red { border-color: #FECACA; border-top: 3px solid #B91C1C; background: #FEF2F2; }
+  .card-hdr { display: flex; justify-content: space-between; align-items: baseline; }
+  .big { font-size: 21px; font-weight: 700; color: #0F172A; }
+  .card.red .big { color: #B91C1C; }
+  .badge { font-size: 9px; font-weight: 700; letter-spacing: 0.4px; color: #475569; text-transform: uppercase; }
+  .card.red .badge { color: #991B1B; }
+  .ct { font-size: 11px; font-weight: 700; color: #1E293B; margin-top: 3px; }
+  .cd { font-size: 9.8px; color: #475569; margin-top: 2px; }
+  .card.red .cd { color: #7F1D1D; }
+  .divider { border-top: 1px solid #E2E8F0; margin: 10px 0 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <!-- Panel A -->
+    <div>
+      <div class="sec-title">A. Palancas estructurales de gasto (bases independientes)</div>
+      <div class="sec-sub">Cada indicador declara su denominador exacto; no comparten eje ni son aditivos.</div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-hdr"><span class="big">84,7 %</span><span class="badge">Gasto principal</span></div>
+          <div class="ct">Delegación a subagentes</div>
+          <div class="cd">4.950,05 / 5.841,50 créd. (31,7 % ejec. · med. 8,8×)</div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="big">34–46 %</span><span class="badge">Cierres / cambio</span></div>
+          <div class="ct">Gestión del proceso</div>
+          <div class="cd">Cierres normales: 34,1 % inicial · 45,8 % cambio (37,7 % global)</div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="big">23,3 %</span><span class="badge">Total (7.080,02)</span></div>
+          <div class="ct">Agentes revisores (solo rev.)</div>
+          <div class="cd">1.652,16 créd. (31 ejec.) · alcance global del Intent</div>
+        </div>
+        <div class="card red">
+          <div class="card-hdr"><span class="big">31,9 %</span><span class="badge">Inicial (18,1 % tot.)</span></div>
+          <div class="ct">2 fallos extensos</div>
+          <div class="cd">1.282,53 / 4.020,44 créd. en 5,85 h (monolítico + cadena 7)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel B (FIXED DENOMINATOR: 69,4 % Opus · 36 del.) -->
+    <div>
+      <div class="sec-title">B. Mezcla de modelos y esfuerzo (inicial vs. cambio tardío)</div>
+      <div class="sec-sub">Observacional: 59 cierres normales iniciales vs. 77 turnos de cambio tardío.</div>
+      <svg viewBox="0 0 430 205" width="430" height="205" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ar-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#B91C1C"/>
+          </marker>
+        </defs>
+        <!-- Left bar: 2.736,03 -->
+        <text x="82" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">2.736,03</text>
+        <rect x="34" y="28" width="96" height="122" fill="#94A3B8"/>
+        <!-- Dashed reference line -->
+        <line x1="130" y1="28" x2="292" y2="28" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <!-- Right bar: 1.821,05 (height = 122 * 1821.05 / 2736.03 = 81.2) -->
+        <text x="210" y="61" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">1.821,05</text>
+        <rect x="162" y="69" width="96" height="81" fill="#0F172A"/>
+        <!-- Red delta arrow -->
+        <line x1="286" y1="30" x2="286" y2="66" stroke="#B91C1C" stroke-width="2" marker-end="url(#ar-b)"/>
+        <!-- Delta callout box -->
+        <rect x="302" y="25" width="124" height="58" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.3"/>
+        <text x="364" y="51" text-anchor="middle" font-size="17" font-weight="700" fill="#B91C1C">−33,4 %</text>
+        <text x="364" y="70" text-anchor="middle" font-size="9.5" fill="#475569">(más turnos y deleg.)</text>
+        <!-- Baseline -->
+        <line x1="12" y1="150" x2="280" y2="150" stroke="#0F172A" stroke-width="1.8"/>
+        <!-- Labels under bars (AUDITED EXACT!) -->
+        <text x="82" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Inicial normal</text>
+        <text x="82" y="183" text-anchor="middle" font-size="9.5" fill="#475569">69,4 % Opus · 36 del.</text>
+        <text x="210" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Cambio tardío</text>
+        <text x="210" y="183" text-anchor="middle" font-size="9.5" fill="#475569">75,0 % Haiku/Sonnet · 48 del.</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Panel C -->
+  <div>
+    <div class="sec-title">C. Ocupación de contexto del conductor (27 sesiones · ventana nominal 1M)</div>
+    <div class="sec-sub">Punto: media · Barra: mínimo–máximo. En rojo: cruce del umbral de 200.000 tokens (8/27 sesiones en ≤ 5 min).</div>
+    <svg viewBox="0 0 1048 166" width="1048" height="166" xmlns="http://www.w3.org/2000/svg">
+      <!-- Scale x: 0% = 155, 100% = 955 (8 px per %) -->
+      <!-- Threshold 20% = 155 + 160 = 315 -->
+      <line x1="315" y1="8" x2="315" y2="136" stroke="#B91C1C" stroke-width="2" stroke-dasharray="5,3"/>
+      <text x="323" y="19" font-size="11" font-weight="700" fill="#B91C1C">Umbral 20 % (~200k tokens)</text>
+
+      <!-- Row 1: Arranque: min 6.8 (209.4), mean 7.3 (213.4), max 7.6 (215.8) -->
+      <text x="138" y="45" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">Arranque</text>
+      <line x1="209.4" y1="41" x2="215.8" y2="41" stroke="#64748B" stroke-width="3"/>
+      <circle cx="213.4" cy="41" r="4.5" fill="#0F172A"/>
+      <text x="223" y="45" font-size="10.2" fill="#0F172A"><tspan font-weight="700">7,3 %</tspan> <tspan fill="#64748B">(6,8–7,6 %)</tspan></text>
+
+      <!-- Row 2: Primeros 5 min: min 7.3 (213.4), mean 16.0 (283), max 36.9 (450.2) -->
+      <text x="138" y="83" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">Primeros 5 min</text>
+      <line x1="213.4" y1="79" x2="315" y2="79" stroke="#64748B" stroke-width="2.5"/>
+      <line x1="315" y1="79" x2="450.2" y2="79" stroke="#B91C1C" stroke-width="3.5"/>
+      <line x1="213.4" y1="72" x2="213.4" y2="86" stroke="#64748B" stroke-width="2"/>
+      <line x1="450.2" y1="72" x2="450.2" y2="86" stroke="#B91C1C" stroke-width="2.2"/>
+      <circle cx="283" cy="79" r="5" fill="#0F172A"/>
+      <text x="283" y="67" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">16,0 %</text>
+      <text x="462" y="83" font-size="11" font-weight="700" fill="#B91C1C">máx. 36,9 % (8/27 sesiones ≥ 200k)</text>
+
+      <!-- Row 3: Cierre de sesión: min 7.5 (215), mean 40.7 (480.6), max 79.6 (791.8) -->
+      <text x="138" y="121" text-anchor="end" font-size="11.5" font-weight="700" fill="#0F172A">Cierre de sesión</text>
+      <line x1="215" y1="117" x2="791.8" y2="117" stroke="#64748B" stroke-width="2.5"/>
+      <line x1="215" y1="110" x2="215" y2="124" stroke="#64748B" stroke-width="2"/>
+      <line x1="791.8" y1="110" x2="791.8" y2="124" stroke="#64748B" stroke-width="2"/>
+      <circle cx="480.6" cy="117" r="5" fill="#0F172A"/>
+      <text x="480.6" y="105" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">40,7 %</text>
+      <text x="803" y="121" font-size="11" fill="#475569">máx. 79,6 % (0 compactaciones)</text>
+
+      <!-- X-axis ticks -->
+      <text x="155" y="154" text-anchor="middle" font-size="10.5" fill="#64748B">0 %</text>
+      <text x="315" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">20 %</text>
+      <text x="475" y="154" text-anchor="middle" font-size="10.5" fill="#64748B">40 %</text>
+      <text x="635" y="154" text-anchor="middle" font-size="10.5" fill="#64748B">60 %</text>
+      <text x="795" y="154" text-anchor="middle" font-size="10.5" fill="#64748B">80 %</text>
+      <text x="955" y="154" text-anchor="middle" font-size="10.5" fill="#64748B">100 %</text>
+    </svg>
+  </div>
+</div>
+</body>
+</html>

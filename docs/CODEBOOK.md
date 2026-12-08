@@ -32,7 +32,7 @@ Este documento especifica las reglas de codificación aplicadas a las métricas 
 
 ## 2. M6 — Recuperación y avance entre ejecuciones
 
-M6 se operacionaliza en dos tablas complementarias: reanudación al iniciar sesión (`continuidad-m6-reanudaciones.tsv`, Tabla 5.1) y continuación inmediata tras cierres normales con trabajo pendiente (`continuidad-m6-cierres.tsv`, Tabla 5.2).
+M6 se operacionaliza en dos tablas complementarias: reanudación al iniciar sesión (`continuidad-m6-reanudaciones.tsv`, Tabla 4.1) y continuación inmediata tras cierres normales con trabajo pendiente (`continuidad-m6-cierres.tsv`, Tabla 4.2).
 
 ### 2A. Reanudaciones comparables (`datos/continuidad-m6-reanudaciones.tsv`)
 
@@ -90,13 +90,13 @@ M6 se operacionaliza en dos tablas complementarias: reanudación al iniciar sesi
 
 ### Prueba de sensibilidad de las 42 ejecuciones auxiliares
 
-Si en el extremo conservador **el 100 %** de los créditos de las ejecuciones `auxiliar_sin_herramientas` se reasignara a `gestion_proceso`, el desplazamiento máximo sobre las proporciones reportadas en el Capítulo 5 sería acotado y no alteraría ninguna conclusión:
+Si en el extremo conservador **el 100 %** de los créditos de las ejecuciones `auxiliar_sin_herramientas` se reasignara a `gestion_proceso`, el desplazamiento máximo sobre las proporciones reportadas en el Capítulo 4 sería acotado (hasta `1,042 pp` exactos, $\le 1,1\text{ pp}$ a un decimal) y no alteraría ninguna conclusión:
 
 | Universo analítico | `gestion_proceso` base | Créditos auxiliares en universo | Cota máxima si 100 % → `gestion_proceso` | Variación máxima |
 |---|---:|---:|---:|---:|
 | Período completo (`203` ejec., `7.080,02` cr) | `37,7 %` | `57,12` cr | `38,5 %` | **`+0,8 pp`** |
-| U1/U2 cierres normales (`59` ejec., `2.736,03` cr) | `34,1 %` | `13,84` cr | `34,6 %` | **`+0,5 pp`** |
-| Cambio OTLP y retorno (`77` ejec., `1.821,05` cr) | `43,8 %` | `18,97` cr | `44,9 %` | **`+1,0 pp`** |
+| U1/U2 cierres normales (`59` ejec., `2.736,03` cr; `932,81` cr gestión) | `34,1 %` | `13,84` cr | `34,6 %` | **`+0,5 pp`** |
+| Cambio OTLP y retorno (`77` ejec., `1.821,05` cr) | `43,8 %` | `18,97` cr | `44,9 %` | **`+1,042 pp`** ($\le 1,1\text{ pp}$) |
 
 ### Ejemplos de frontera sanitizados (M7)
 
@@ -117,13 +117,20 @@ Para comprobar la consistencia del pre-etiquetado diferido asistido por **GPT So
 |---|---:|---:|---:|---:|---:|---:|---|
 | **M3** (fidelidad en auditoría) | 16 | 2 | 14 | 87,50 % | 0,0000* | 0,8584 | Casi perfecta (0,81–1,00) |
 | **M6** (continuación tras cierres) | 24 | 3 | 20 | 83,33 % | 0,6883 | 0,7730 | Sustancial (0,61–0,80) |
+| **Subtotal cualitativo (M3 + M6)** | **40** | — | **34** | **85,00 %** | **0,4130** | **0,8072** | **Casi perfecta (0,81–1,00)** |
 | **M7** (finalidad y frontera auxiliar) | 16 | 3 | 16 | 100,00 % | 1,0000 | 1,0000 | Casi perfecta (0,81–1,00) |
 | **Global / promedio ponderado** | **56** | — | **50** | **89,29 %** | **0,5807** | **0,8623** | **Casi perfecta (0,81–1,00)** |
 
 ### Adjudicación de las 6 discrepancias
 
-- **M3 (2 discrepancias; 14/14 en confirmados):** ambas divergencias coinciden exactamente con los dos registros `anomalo_indeterminado` del cambio OTLP (libertad implícita en consulta abierta y errata humana `Q1/Q2` sobre preguntas `Q5/Q6`). Debido a la distribución marginal ciega (`16` confirmados / `0` ambiguos frente a `14/2` en referencia), el acuerdo esperado por azar de Cohen sube a $P_e = 0,8750$ y anula $\kappa$ pese al `87,50 %` de acuerdo observado (paradoja de prevalencia; Gwet, 2008). En adjudicación se mantuvo la clasificación conservadora de referencia (`30/32`) para preservar la auditabilidad textual estricta del libro de códigos.
+- **M3 (2 discrepancias; 14/14 en concordantes):** ambas divergencias coinciden exactamente con los dos registros `anomalo_indeterminado` del cambio OTLP (libertad implícita en consulta abierta y errata humana `Q1/Q2` sobre preguntas `Q5/Q6`). Debido a la distribución marginal ciega (`16` concordantes / `0` ambiguos frente a `14/2` en referencia), el acuerdo esperado por azar de Cohen sube a $P_e = 0,8750$ y anula $\kappa$ pese al `87,50 %` de acuerdo observado (paradoja de prevalencia; Gwet, 2008). Como la revisión ciega no detectó los dos casos ambiguos (`0/2` en la clase minoritaria), el acuerdo en M3 refleja coincidencia sobre los casos concordantes y no sensibilidad ante ambigüedades. En adjudicación se mantuvo la clasificación conservadora de referencia (`30/32`) para preservar la auditabilidad textual estricta del libro de códigos.
 - **M6 (4 discrepancias; 10/10 en U1/U2, 10/14 en cambio OTLP):** las cuatro divergencias se concentraron en casos limítrofes de OTLP (dos casos compensados entre cierre con espera de compuerta y ejecución multi-paso cancelada, más dos turnos de ajuste de configuración y consulta de ruta U9/U3). Los marginales se mantienen estables (`14/1/9` en referencia frente a `12/1/11` en ciego), conservando intacto el contraste entre U1/U2 y el cambio OTLP.
 - **M7 (0 discrepancias):** acuerdo del `100,00 %` (`4/4` construcción, `4/4` proceso y `8/8` auxiliar), respaldando la regla determinista de la frontera auxiliar.
 
 La tabla sanitizada `datos/concordancia-irr.tsv` contiene exclusivamente `item_id`, `bloque`, `etiqueta_referencia`, `etiqueta_humano` y `acuerdo` (cero prompts y cero notas privadas), y todas sus métricas se recalculan determinísticamente mediante `python3 scripts/verificar_todo.py`.
+
+---
+
+## 5. Nota terminológica sobre columnas heredadas en M9 (`datos/contexto-m9-sesiones.tsv`)
+
+La columna `relecturas_5min` (suma `190`) conserva su nombre heredado en el TSV por estabilidad de esquema, pero su auditoría sobre las llamadas `read_file` del conductor determinó que corresponde a **190 segmentos paginados** (`177` con `limit=200` líneas y `13` con límites variables) sobre `236` pares sesión-archivo distintos (`236 + 190 = 426` llamadas, `0/426` bloques idénticos repetidos). En el informe y en `resultados/resumen_verificado.json` se reporta bajo esa denominación exacta.

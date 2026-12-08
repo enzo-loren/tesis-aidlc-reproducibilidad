@@ -1,0 +1,7 @@
+regimen_cronologico	guarda	bloqueados	cedidos	disparos_total	tasa_cesion_pct
+strict_integro	plan-approval	1	0	1	0.00
+strict_integro	review-freeze	29	0	29	0.00
+strict_post_guard_disabled	plan-approval	6	0	6	0.00
+strict_post_guard_disabled	review-freeze	0	7	7	100.00
+relaxed	plan-approval	2	46	48	95.83
+relaxed	review-freeze	0	65	65	100.00

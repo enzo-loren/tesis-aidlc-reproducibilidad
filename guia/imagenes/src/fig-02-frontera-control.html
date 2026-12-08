@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: 1060px 555px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1060px; height: 555px; background: #FFFFFF;
+    font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden;
+  }
+  .mono { font-family: "Source Code Pro", "DejaVu Sans Mono", monospace; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1060 555" width="1060" height="555" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0F172A"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#B91C1C"/>
+    </marker>
+    <marker id="as" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Outer soft card frame matching guide aesthetic -->
+  <rect x="8" y="8" width="1044" height="539" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="26" y="34" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#475569">ENTORNO (HARNESS: KIRO CLI / CLAUDE CODE / CODEX CLI), HOOKS Y MOTOR DETERMINISTA</text>
+
+  <!-- 1. Humano -->
+  <rect x="200" y="50" width="330" height="52" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+  <text x="365" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">Humano</text>
+  <text x="365" y="91" text-anchor="middle" font-size="11.5" fill="#475569">Objetivos, decisiones y aprobaciones</text>
+
+  <!-- 2. Hook UserPromptSubmit -->
+  <rect x="175" y="128" width="380" height="54" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+  <text x="365" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">Hook UserPromptSubmit (presencia y orden)</text>
+  <text x="365" y="169" text-anchor="middle" font-size="10.8" fill="#7F1D1D">Turno humano y Message Id único · admite --bypass explícito</text>
+
+  <!-- 3. Agente conductor -->
+  <rect x="200" y="206" width="330" height="54" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="1.4"/>
+  <text x="365" y="228" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Agente conductor (<tspan class="mono" font-size="12">aidlc</tspan>)</text>
+  <text x="365" y="247" text-anchor="middle" font-size="11.2" fill="#334155">Specs, consultas al motor y delegaciones</text>
+
+  <!-- 3B. Hook Stop (to the left of Agente conductor -> Humano) -->
+  <rect x="22" y="128" width="134" height="72" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3"/>
+  <text x="89" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">Hook Stop</text>
+  <text x="89" y="165" text-anchor="middle" font-size="10" fill="#7F1D1D">Consulta directivas;</text>
+  <text x="89" y="179" text-anchor="middle" font-size="10" fill="#7F1D1D">devuelve turno en</text>
+  <text x="89" y="192" text-anchor="middle" font-size="10" fill="#7F1D1D">modo supervisado</text>
+
+  <!-- 4. Hook PreToolUse -->
+  <rect x="175" y="284" width="380" height="54" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+  <text x="365" y="306" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">Hook PreToolUse (bloqueo código 2)</text>
+  <text x="365" y="325" text-anchor="middle" font-size="10.8" fill="#7F1D1D">Plan aprobado, review-freeze, alcance e integridad operativa</text>
+
+  <!-- Red badge: Bloqueado código 2 -->
+  <rect x="28" y="288" width="102" height="46" rx="6" fill="#B91C1C"/>
+  <text x="79" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Bloqueado</text>
+  <text x="79" y="324" text-anchor="middle" font-size="10.5" fill="#FEE2E2">código 2</text>
+
+  <!-- 5. Subagentes dashed container -->
+  <rect x="175" y="362" width="380" height="74" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="365" y="380" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Subagentes: sin comandos de ciclo de vida del motor</text>
+  <rect x="190" y="390" width="166" height="34" rx="5" fill="#E2E8F0" stroke="#334155" stroke-width="1.2"/>
+  <text x="273" y="411" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Subagente desarrollador</text>
+  <rect x="374" y="390" width="166" height="34" rx="5" fill="#E2E8F0" stroke="#334155" stroke-width="1.2"/>
+  <text x="457" y="411" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Agente revisor</text>
+
+  <!-- 6. Hook PostToolUse (write-audit-log) -->
+  <rect x="614" y="370" width="214" height="62" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+  <text x="721" y="390" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">Hook PostToolUse</text>
+  <text x="721" y="405" text-anchor="middle" font-size="10" class="mono" fill="#7F1D1D">write-audit-log</text>
+  <text x="721" y="421" text-anchor="middle" font-size="9.8" fill="#7F1D1D">Solo herramientas archivo (omite shell)</text>
+
+  <!-- 7. Motor determinista (dark navy hero card on right) -->
+  <rect x="708" y="182" width="322" height="134" rx="8" fill="#0F172A"/>
+  <text x="869" y="210" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">Motor determinista</text>
+  <text x="869" y="232" text-anchor="middle" font-size="11.2" fill="#CBD5E1">Estado en disco · Grafo · SHA-256</text>
+  <text x="869" y="250" text-anchor="middle" font-size="11.2" fill="#CBD5E1">Política de control (<tspan class="mono" font-size="10.4">strict / relaxed / off</tspan>)</text>
+  <line x1="734" y1="268" x2="1004" y2="268" stroke="#334155" stroke-width="1"/>
+  <text x="869" y="290" text-anchor="middle" font-size="11.2" font-weight="700" fill="#94A3B8">Reglas fijas · sin modelo de lenguaje</text>
+
+  <!-- 8. Archivos del repositorio (bottom) -->
+  <rect x="64" y="472" width="600" height="58" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+  <text x="364" y="496" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Archivos del repositorio</text>
+  <text x="364" y="515" text-anchor="middle" font-size="11" fill="#475569">Especificaciones, estado, auditoría, planes, código e informes</text>
+
+  <!-- ================= ARROWS ================= -->
+  <!-- Humano -> UserPromptSubmit -> Conductor -> PreToolUse -> Subagentes -> Repo -->
+  <line x1="365" y1="102" x2="365" y2="125" stroke="#0F172A" stroke-width="1.6" marker-end="url(#ad)"/>
+  <line x1="365" y1="182" x2="365" y2="203" stroke="#0F172A" stroke-width="1.6" marker-end="url(#ad)"/>
+  <line x1="365" y1="260" x2="365" y2="281" stroke="#0F172A" stroke-width="1.6" marker-end="url(#ad)"/>
+  <line x1="365" y1="338" x2="365" y2="359" stroke="#0F172A" stroke-width="1.6" marker-end="url(#ad)"/>
+  <line x1="365" y1="436" x2="365" y2="469" stroke="#0F172A" stroke-width="1.6" marker-end="url(#ad)"/>
+  <text x="374" y="457" font-size="10" fill="#475569">Herramientas archivo / shell (sin audit)</text>
+
+  <!-- Conductor -> Stop -> Humano -->
+  <path d="M 200 233 L 89 233 L 89 203" fill="none" stroke="#B91C1C" stroke-width="1.4" marker-end="url(#ar)"/>
+  <path d="M 89 128 L 89 76 L 197 76" fill="none" stroke="#B91C1C" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="142" y="227" text-anchor="middle" font-size="9.8" fill="#7F1D1D">Fin de turno</text>
+
+  <!-- PreToolUse -> Bloqueado código 2 -->
+  <line x1="175" y1="311" x2="133" y2="311" stroke="#B91C1C" stroke-width="1.7" marker-end="url(#ar)"/>
+
+  <!-- PreToolUse direct write to Repo (left dashed) -->
+  <path d="M 218 338 L 218 351 L 146 351 L 146 469" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#as)"/>
+  <text x="139" y="403" text-anchor="end" font-size="10" fill="#475569">Escritura</text>
+  <text x="139" y="416" text-anchor="end" font-size="10" fill="#475569">directa / shell</text>
+
+  <!-- Humano -> Repositorio direct editing OUTSIDE hooks (far left or top-right) -->
+  <path d="M 530 76 L 1034 76 L 1034 522 L 667 522" fill="none" stroke="#B91C1C" stroke-width="1.35" stroke-dasharray="5,3" marker-end="url(#ar)"/>
+  <rect x="650" y="64" width="246" height="22" rx="4" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+  <text x="773" y="79" text-anchor="middle" font-size="10.2" font-weight="700" fill="#991B1B">Edición directa fuera de hooks (ej. Obsidian)</text>
+
+  <!-- UserPromptSubmit -> Motor -->
+  <path d="M 555 155 L 869 155 L 869 179" fill="none" stroke="#0F172A" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#ad)"/>
+  <text x="710" y="149" text-anchor="middle" font-size="10.5" fill="#334155">Registra presencia humana</text>
+
+  <!-- Conductor <-> Motor -->
+  <line x1="533" y1="233" x2="705" y2="233" stroke="#0F172A" stroke-width="1.7" marker-start="url(#ad)" marker-end="url(#ad)"/>
+  <text x="619" y="225" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0F172A">Consulta y directiva</text>
+
+  <!-- PreToolUse -> Motor -->
+  <line x1="555" y1="298" x2="705" y2="298" stroke="#0F172A" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#ad)"/>
+  <text x="630" y="291" text-anchor="middle" font-size="10.5" fill="#334155">Consulta guardas</text>
+
+  <!-- Repo / writes -> PostToolUse -> Motor -->
+  <path d="M 555 401 L 611 401" fill="none" stroke="#B91C1C" stroke-width="1.4" marker-end="url(#ar)"/>
+  <path d="M 762 370 L 762 319" fill="none" stroke="#B91C1C" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#ar)"/>
+  <text x="770" y="348" font-size="9.8" fill="#7F1D1D">Auditoría</text>
+
+  <!-- Motor -> Repo (SHA-256 specs and plans only!) -->
+  <path d="M 915 316 L 915 501 L 667 501" fill="none" stroke="#0F172A" stroke-width="1.6" marker-end="url(#ad)"/>
+  <rect x="688" y="476" width="214" height="36" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="795" y="492" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F172A">Comprueba SHA-256 en specs y planes</text>
+  <text x="795" y="505" text-anchor="middle" font-size="9.5" fill="#475569">(no vigila código tras code-generation)</text>
+</svg>
+</body>
+</html>
