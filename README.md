@@ -12,7 +12,7 @@ python3 scripts/verificar_todo.py && python3 -m unittest discover -s scripts/tes
 
 Este comando ejecuta de forma encadenada:
 1. Validación criptográfica SHA-256 y conteo de filas de todas las tablas de [`datos/`](datos/) frente a [`datos/MANIFIESTO-SHA256.json`](datos/MANIFIESTO-SHA256.json).
-2. Recálculo completo de las métricas M1–M9, las tablas 4.1, 4.2 y A.3–A.9, guardas por régimen cronológico, compuertas M1, comprobaciones de *checkpoints*, la auditoría ciega de concordancia inter-codificador (`n = 56`), la actividad de los 117 subagentes y la prueba de sensibilidad de las 42 ejecuciones auxiliares, escribiendo [`resultados/resumen_verificado.json`](resultados/resumen_verificado.json).
+2. Recálculo completo de las métricas M1–M9, las tablas 4.1, 4.2 y A.3–A.8, guardas por régimen cronológico, compuertas M1, comprobaciones de *checkpoints*, la auditoría ciega de concordancia inter-codificador (`n = 56`), la actividad de los 117 subagentes y la prueba de sensibilidad de las 42 ejecuciones auxiliares, escribiendo [`resultados/resumen_verificado.json`](resultados/resumen_verificado.json).
 3. Auditoría automática de sanitización ([`scripts/auditar_sanitizacion.py`](scripts/auditar_sanitizacion.py)) y pruebas unitarias de integridad referencial y compilación del instrumento ([`scripts/tests/test_verificar_todo.py`](scripts/tests/test_verificar_todo.py)).
 
 ## Versiones de referencia del caso
@@ -36,6 +36,7 @@ Este comando ejecuta de forma encadenada:
 | [`scripts/tests/test_verificar_todo.py`](scripts/tests/test_verificar_todo.py) | Suite `unittest` de verificación, sanitización e integridad referencial entre tablas. |
 | [`instrumento/`](instrumento/) | Copias sanitizadas y reutilizables de `registrar.py` y `recolectar.py` (instrumento de observación de 2.º grado). |
 | [`docs/CODEBOOK.md`](docs/CODEBOOK.md) | Libro de códigos operativo para M3, M6 y M7, sensibilidad de las 42 auxiliares y ejemplos de frontera sanitizados. |
+| [`docs/DICCIONARIO-CAMPOS.md`](docs/DICCIONARIO-CAMPOS.md) | Diccionario de los 130 campos de las 15 tablas de `datos/`: tipo o unidad, cobertura y fuente primaria (F1–F7) de cada campo. |
 | [`docs/MATRIZ-CIFRAS-INFORME.md`](docs/MATRIZ-CIFRAS-INFORME.md) | Matriz 1-a-1 entre cada cifra del informe y su tabla TSV, filtro/fórmula y valor verificado. |
 | [`resultados/resumen_verificado.json`](resultados/resumen_verificado.json) | Salida JSON estructurada generada por `scripts/verificar_todo.py`. |
 | [`guia/`](guia/) | Versión final de la guía práctica de adopción en dos niveles (`GUIA-V3.md`, `generar_guia_pdf.py`, figuras en `imagenes/` y `GUIA-ADOPCION.pdf`). |

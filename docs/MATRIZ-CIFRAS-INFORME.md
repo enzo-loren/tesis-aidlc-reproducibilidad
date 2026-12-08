@@ -1,6 +1,6 @@
 # Matriz 1-a-1 de cifras del informe frente a tablas verificables
 
-Esta matriz conecta cada cifra cuantitativa principal reportada en el Capítulo 4 y en el Anexo A (Tablas A.1–A.9) del informe con su tabla TSV en `datos/` (`15` tablas, `130` campos), el filtro o fórmula exacta y el valor recalculado por `scripts/verificar_todo.py`.
+Esta matriz conecta cada cifra cuantitativa principal reportada en el Capítulo 4 y en el Anexo A (Tablas A.1–A.8) del informe con su tabla TSV en `datos/` (`15` tablas, `130` campos), el filtro o fórmula exacta y el valor recalculado por `scripts/verificar_todo.py`.
 
 ## 1. Controles, cambios, checkpoints y revisiones (M1, M2, M4 y M5 — Tabla A.4 y §4.1.1–§4.1.3)
 

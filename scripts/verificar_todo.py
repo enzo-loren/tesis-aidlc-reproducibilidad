@@ -4,7 +4,7 @@
 Valida:
 1. Integridad criptográfica (SHA-256 y número de filas) de las 15 tablas en datos/ contra
    datos/MANIFIESTO-SHA256.json (130 campos individuales).
-2. Recálculo completo de todas las métricas (M1-M9), tablas del informe (4.1, 4.2 y A.1-A.9),
+2. Recálculo completo de todas las métricas (M1-M9), tablas del informe (4.1, 4.2 y A.1-A.8),
    guardas por régimen cronológico, compuertas M1, comprobaciones de checkpoints,
    auditoría ciega de concordancia inter-codificador (n=56, Cohen's kappa y Gwet's AC1),
    desglose por episodio y rol de los 117 subagentes, 14 denegaciones, 4.057 llamadas API en
