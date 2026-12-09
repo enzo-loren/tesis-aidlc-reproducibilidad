@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "Si utiliza estos datos sanitizados, el instrumento de observación o los scripts de verificación, cite este paquete de reproducibilidad."
 title: "Paquete de reproducibilidad del estudio de caso empírico sobre AI-DLC v2.11.2 en Kiro CLI 2.35.1"
 type: dataset
-version: "2.1.0"
-date-released: "2026-12-08"
+version: "2.2.0"
+date-released: "2026-12-09"
 authors:
   - family-names: "Loren Figueroa"
     given-names: "Enzo Francesco"

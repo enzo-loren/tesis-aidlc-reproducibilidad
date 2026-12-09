@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: 1100px 210px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1100px; height: 210px; background: #FFFFFF;
+    font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden;
+  }
+  .mono { font-family: "Source Code Pro", "DejaVu Sans Mono", monospace; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 2000 382" width="1100" height="210" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <!-- Motivo para cambiar -->
+  <rect x="8" y="112" width="296" height="156" rx="8" fill="#F1F5F9" stroke="#0F172A" stroke-width="2.2"/>
+  <text x="156" y="146" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">Motivo para cambiar</text>
+  <text x="156" y="178" text-anchor="middle" font-size="17" fill="#334155">• Contexto ~70 %</text>
+  <text x="156" y="203" text-anchor="middle" font-size="17" fill="#334155">• Cierre de hito o diseño</text>
+  <text x="156" y="228" text-anchor="middle" font-size="17" fill="#334155">• Cambio de modelo</text>
+  <text x="156" y="253" text-anchor="middle" font-size="17" fill="#334155">• Pausa o corte</text>
+  <line x1="304" y1="190" x2="352" y2="190" stroke="#0F172A" stroke-width="2.2" marker-end="url(#ad)"/>
+  <!-- Diamante -->
+  <polygon points="358,190 474,110 590,190 474,270" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+  <text x="474" y="184" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">¿Compuerta</text>
+  <text x="474" y="207" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">lista?</text>
+  <!-- Rama sí -->
+  <polyline points="474,110 474,56 672,56" fill="none" stroke="#0F172A" stroke-width="2.2" marker-end="url(#ad)"/>
+  <text x="490" y="44" font-size="17" font-weight="700" fill="#0F172A">Sí (ideal)</text>
+  <!-- Rama no -->
+  <polyline points="474,270 474,324 672,324" fill="none" stroke="#0F172A" stroke-width="2.2" marker-end="url(#ad)"/>
+  <text x="490" y="312" font-size="17" font-weight="700" fill="#0F172A">No (etapa abierta)</text>
+  <!-- Approve -->
+  <rect x="678" y="10" width="336" height="92" rx="7" fill="#F1F5F9" stroke="#0F172A" stroke-width="2.2"/>
+  <text x="846" y="45" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">Approve, stop here</text>
+  <text x="846" y="75" text-anchor="middle" font-size="17" fill="#475569">Asienta la aprobación y pausa</text>
+  <!-- park -->
+  <rect x="678" y="278" width="336" height="92" rx="7" fill="#F1F5F9" stroke="#0F172A" stroke-width="2.2"/>
+  <text x="846" y="313" text-anchor="middle" font-size="20" font-weight="700" class="mono" fill="#0F172A">/aidlc park</text>
+  <text x="846" y="343" text-anchor="middle" font-size="17" fill="#475569">Pausa la etapa abierta en disco</text>
+  <!-- Convergencia -->
+  <polyline points="1014,56 1060,56 1060,324 1014,324" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+  <line x1="1060" y1="190" x2="1098" y2="190" stroke="#0F172A" stroke-width="2.2" marker-end="url(#ad)"/>
+  <!-- Estado en disco -->
+  <rect x="1104" y="134" width="246" height="114" rx="7" fill="#1E293B"/>
+  <text x="1227" y="178" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Estado en disco</text>
+  <text x="1227" y="208" text-anchor="middle" font-size="17" fill="#E2E8F0">Grafo y bitácora</text>
+  <line x1="1350" y1="190" x2="1394" y2="190" stroke="#0F172A" stroke-width="2.2" marker-end="url(#ad)"/>
+  <!-- Nueva sesión -->
+  <rect x="1400" y="134" width="272" height="114" rx="7" fill="#E2E8F0" stroke="#0F172A" stroke-width="2.2"/>
+  <text x="1536" y="170" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">Nueva sesión</text>
+  <text x="1536" y="200" text-anchor="middle" font-size="17" fill="#334155">Ventana amplia y</text>
+  <text x="1536" y="226" text-anchor="middle" font-size="17" font-weight="700" class="mono" fill="#0F172A">/aidlc --resume</text>
+  <line x1="1672" y1="190" x2="1718" y2="190" stroke="#0F172A" stroke-width="2.2" marker-end="url(#ad)"/>
+  <!-- Continuar -->
+  <rect x="1724" y="134" width="268" height="114" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+  <text x="1858" y="170" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">Continuar en el grafo</text>
+  <text x="1858" y="200" text-anchor="middle" font-size="17" fill="#334155">Comprueba unidad, paso</text>
+  <text x="1858" y="226" text-anchor="middle" font-size="17" fill="#334155">y orden propuestos</text>
+</svg>
+</body>
+</html>

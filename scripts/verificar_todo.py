@@ -2,11 +2,10 @@
 """Verificación reproducible integral de las cifras del estudio de caso AI-DLC.
 
 Valida:
-1. Integridad criptográfica (SHA-256 y número de filas) de las 15 tablas en datos/ contra
-   datos/MANIFIESTO-SHA256.json (130 campos individuales).
+1. Integridad criptográfica (SHA-256 y número de filas) de las 14 tablas en datos/ contra
+   datos/MANIFIESTO-SHA256.json (124 campos individuales).
 2. Recálculo completo de todas las métricas (M1-M9), tablas del informe (4.1, 4.2 y A.1-A.8),
    guardas por régimen cronológico, compuertas M1, comprobaciones de checkpoints,
-   auditoría ciega de concordancia inter-codificador (n=56, Cohen's kappa y Gwet's AC1),
    desglose por episodio y rol de los 117 subagentes, 14 denegaciones, 4.057 llamadas API en
    kiro.log, 1 auto-compactación al 80,17 %, 11 ejecuciones sin crédito y prueba de
    sensibilidad de las 42 ejecuciones auxiliares.
@@ -731,22 +730,10 @@ def verificar_m3_y_m6(
     assert len(u12_inc) == 20
     assert sum(1 for r in u12_inc if r["resultado_m3"] == "concordante") == 20
     assert len(otlp_inc) == 32
-    assert sum(1 for r in otlp_inc if r["resultado_m3"] == "concordante") == 30
-    assert sum(1 for r in otlp_inc if r["resultado_m3"] == "anomalo_indeterminado") == 2
+    assert sum(1 for r in otlp_inc if r["resultado_m3"] == "concordante") == 32
     assert len(exc) == 6
     conc_m3 = [r for r in (u12_inc + otlp_inc) if r["resultado_m3"] == "concordante"]
-    assert len(conc_m3) == 50
-    m3_opciones = sum(
-        1 for r in conc_m3 if r["codigo_categoria"] in {"M3_OPCION_INEQUIVOCA", "M3_OPCIONES_INEQUIVOCAS"}
-    )
-    m3_literales = sum(
-        1
-        for r in conc_m3
-        if r["codigo_categoria"]
-        in {"M3_LITERAL", "M3_LITERAL_PARCIAL", "M3_LITERAL_NORMALIZADA", "M3_LITERAL_COMPUESTO"}
-    )
-    assert m3_opciones == 34 and m3_literales == 11
-
+    assert len(conc_m3) == 52
     # M6 reanudaciones (Tabla 5.1)
     assert len(reanudaciones) == 13
     r_u12 = [r for r in reanudaciones if r["episodio"] == "U1_U2"]
@@ -771,24 +758,22 @@ def verificar_m3_y_m6(
     assert len(c_u12) == 47 and len(c_otlp) == 64
     cnt_u12 = Counter(r["categoria_continuacion"] for r in c_u12)
     cnt_otlp = Counter(r["categoria_continuacion"] for r in c_otlp)
-    assert cnt_u12 == Counter({"avance_directo": 44, "consulta_ajuste_o_espera": 3})
-    assert cnt_otlp == Counter({"avance_directo": 41, "redireccion_unidad": 1, "consulta_ajuste_o_espera": 22})
-    assert r1(Decimal(44) / Decimal(47) * 100) == 93.6
-    assert r1(Decimal(3) / Decimal(47) * 100) == 6.4
-    assert r1(Decimal(41) / Decimal(64) * 100) == 64.1
-    assert r1(Decimal(1) / Decimal(64) * 100) == 1.6
-    assert r1(Decimal(22) / Decimal(64) * 100) == 34.4
+    assert cnt_u12 == Counter({"avance_directo": 39, "consulta": 5, "pausa": 2, "cancelacion_error": 1})
+    assert cnt_otlp == Counter({
+        "avance_directo": 39, "redireccion_unidad": 2, "consulta": 16,
+        "ajuste": 3, "pausa": 2, "cancelacion_error": 2,
+    })
+    assert r1(Decimal(39) / Decimal(47) * 100) == 83.0
+    assert r1(Decimal(39) / Decimal(64) * 100) == 60.9
+    assert r1(Decimal(16) / Decimal(64) * 100) == 25.0
 
     return {
         "fidelidad_m3": {
             "U1_U2_humanos": 20,
             "U1_U2_concordantes": 20,
             "cambio_OTLP_humanos": 32,
-            "cambio_OTLP_concordantes": 30,
-            "cambio_OTLP_anomalos": 2,
+            "cambio_OTLP_concordantes": 32,
             "concordantes_total": len(conc_m3),
-            "concordantes_opciones_numeradas": m3_opciones,
-            "concordantes_literales_o_normalizadas": m3_literales,
             "excluidos_automaticos": len(exc),
         },
         "continuidad_m6_tabla_5_1": {
@@ -798,8 +783,8 @@ def verificar_m3_y_m6(
             "cambio_OTLP": dict(Counter(r["categoria_tabla_5_1"] for r in r_otlp)),
         },
         "continuidad_m6_tabla_5_2": {
-            "U1_U2": {"total": 47, "avance_directo": 44, "redireccion_unidad": 0, "consulta_ajuste_o_espera": 3, "pct_avance_directo": 93.6},
-            "cambio_OTLP": {"total": 64, "avance_directo": 41, "redireccion_unidad": 1, "consulta_ajuste_o_espera": 22, "pct_avance_directo": 64.1, "pct_consultas_esperas": 34.4},
+            "U1_U2": dict(cnt_u12, total=47, pct_avance_directo=83.0),
+            "cambio_OTLP": dict(cnt_otlp, total=64, pct_avance_directo=60.9),
         },
     }
 
@@ -887,91 +872,6 @@ def verificar_contexto_m9(
     }
 
 
-def verificar_concordancia_irr(irr: list[dict[str, str]]) -> dict:
-    assert len(irr) == 56, f"Se esperaban 56 ítems en concordancia-irr.tsv, hay {len(irr)}"
-    q_por_bloque = {"M3": 2, "M6": 3, "M7": 3}
-    esperados = {
-        "M3": (16, 14, 87.50, 0.0000, 0.8584),
-        "M6": (24, 20, 83.33, 0.6883, 0.7730),
-        "M7": (16, 16, 100.00, 1.0000, 1.0000),
-    }
-
-    bloques_res = {}
-    kappa_pond = 0.0
-    ac1_pond = 0.0
-    acuerdos_tot = 0
-
-    for bloque, q in q_por_bloque.items():
-        filas = [r for r in irr if r["bloque"] == bloque]
-        n = len(filas)
-        acuerdos = sum(1 for r in filas if r["etiqueta_referencia"] == r["etiqueta_humano"])
-        assert all(int(r["acuerdo"]) == int(r["etiqueta_referencia"] == r["etiqueta_humano"]) for r in filas)
-        acuerdos_tot += acuerdos
-
-        po = acuerdos / n
-        cats = [str(c) for c in range(1, q + 1)]
-        ref_cnt = Counter(r["etiqueta_referencia"] for r in filas)
-        hum_cnt = Counter(r["etiqueta_humano"] for r in filas)
-
-        pe_cohen = sum((ref_cnt[c] / n) * (hum_cnt[c] / n) for c in cats)
-        kappa = 0.0 if abs(1.0 - pe_cohen) < 1e-12 else (po - pe_cohen) / (1.0 - pe_cohen)
-
-        pis = [(ref_cnt[c] + hum_cnt[c]) / (2.0 * n) for c in cats]
-        pe_ac1 = sum(pi * (1.0 - pi) for pi in pis) / (q - 1)
-        ac1 = 1.0 if abs(1.0 - pe_ac1) < 1e-12 else (po - pe_ac1) / (1.0 - pe_ac1)
-
-        n_esp, ac_esp, pct_esp, k_esp, ac1_esp = esperados[bloque]
-        assert n == n_esp, f"IRR {bloque}: n esperado {n_esp}, obtenido {n}"
-        assert acuerdos == ac_esp, f"IRR {bloque}: acuerdos esperados {ac_esp}, obtenidos {acuerdos}"
-        assert r2(po * 100) == pct_esp, f"IRR {bloque}: % esperado {pct_esp}, obtenido {r2(po * 100)}"
-        assert r4(kappa) == k_esp, f"IRR {bloque}: kappa esperado {k_esp}, obtenido {r4(kappa)}"
-        assert r4(ac1) == ac1_esp, f"IRR {bloque}: AC1 esperado {ac1_esp}, obtenido {r4(ac1)}"
-
-        kappa_pond += (n / len(irr)) * kappa
-        ac1_pond += (n / len(irr)) * ac1
-
-        bloques_res[bloque] = {
-            "n": n,
-            "q": q,
-            "acuerdos": acuerdos,
-            "acuerdo_pct": r2(po * 100),
-            "pe_cohen": r4(pe_cohen),
-            "cohen_kappa": r4(kappa),
-            "pe_gwet_ac1": r4(pe_ac1),
-            "gwet_ac1": r4(ac1),
-        }
-
-    pct_global = r2((acuerdos_tot / len(irr)) * 100)
-    assert acuerdos_tot == 50 and pct_global == 89.29
-    assert r4(kappa_pond) == 0.5807, f"Kappa ponderado esperado 0.5807, obtenido {r4(kappa_pond)}"
-    assert r4(ac1_pond) == 0.8623, f"AC1 ponderado esperado 0.8623, obtenido {r4(ac1_pond)}"
-
-    # Subtotal cualitativo M3 + M6 (n = 40)
-    n_cual = bloques_res["M3"]["n"] + bloques_res["M6"]["n"]
-    ac_cual = bloques_res["M3"]["acuerdos"] + bloques_res["M6"]["acuerdos"]
-    pct_cual = r2((ac_cual / n_cual) * 100)
-    k_cual = (bloques_res["M3"]["n"] * bloques_res["M3"]["cohen_kappa"] + bloques_res["M6"]["n"] * bloques_res["M6"]["cohen_kappa"]) / n_cual
-    ac1_cual = (bloques_res["M3"]["n"] * bloques_res["M3"]["gwet_ac1"] + bloques_res["M6"]["n"] * bloques_res["M6"]["gwet_ac1"]) / n_cual
-    assert (n_cual, ac_cual, pct_cual) == (40, 34, 85.00)
-    assert r3(k_cual) == 0.413 and r3(ac1_cual) == 0.807
-
-    return {
-        "n_total": len(irr),
-        "acuerdos": acuerdos_tot,
-        "acuerdo_pct": pct_global,
-        "cohen_kappa_ponderado": r4(kappa_pond),
-        "gwet_ac1_ponderado": r4(ac1_pond),
-        "subtotal_cualitativo_m3_m6": {
-            "n": n_cual,
-            "acuerdos": ac_cual,
-            "acuerdo_pct": pct_cual,
-            "cohen_kappa_ponderado": r3(k_cual),
-            "gwet_ac1_ponderado": r3(ac1_cual),
-        },
-        "bloques": bloques_res,
-    }
-
-
 def main() -> int:
     resumen = {}
     resumen["manifiesto"] = verificar_manifiesto()
@@ -990,26 +890,24 @@ def main() -> int:
     m9_ses = leer_tsv("contexto-m9-sesiones.tsv")
     m9_lect = leer_tsv("contexto-m9-lecturas-5min.tsv")
     sin_credito = leer_tsv("ejecuciones-sin-credito.tsv")
-    irr = leer_tsv("concordancia-irr.tsv")
 
     resumen["recursos_m7_m8"] = verificar_ejecuciones_y_recursos(ejecuciones, subagentes, sin_credito)
     resumen["subagentes"] = verificar_subagentes(subagentes, denegaciones, ejecuciones)
     resumen["auditoria_m1_m2_m4"] = verificar_auditoria_y_revisiones(controles, revisiones, guardas, compuertas, checkpoints)
     resumen["fidelidad_y_continuidad_m3_m6"] = verificar_m3_y_m6(m3, reanudaciones, cierres)
     resumen["contexto_m9"] = verificar_contexto_m9(m9_ses, m9_lect)
-    resumen["concordancia_irr"] = verificar_concordancia_irr(irr)
 
     RESULTADOS.mkdir(parents=True, exist_ok=True)
     salida = RESULTADOS / "resumen_verificado.json"
     salida.write_text(json.dumps(resumen, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print("VERIFICACIÓN COMPLETA: OK")
-    print(f"  Manifiesto SHA-256: {resumen['manifiesto']['archivos_verificados']} tablas íntegras (130 campos)")
+    print(f"  Manifiesto SHA-256: {resumen['manifiesto']['archivos_verificados']} tablas íntegras (124 campos)")
     print(f"  Ejecuciones: {resumen['recursos_m7_m8']['total_ejecuciones']} ({resumen['recursos_m7_m8']['creditos_totales']:.2f} cr, {resumen['recursos_m7_m8']['horas_totales']:.2f} h)")
     print(f"  Guardas M1: 36/36 bloqueos en guardas activas strict (0,0 % cesión), 7/13 (53,8 %) intermedio, 111/113 (98,2 %) relaxed")
     print(f"  Compuertas M1 y checkpoints M2: 8/16 (50,0 %) devoluciones Inception central vs. 0/4 code-generation; 15/23 (65,2 %) checkpoints no verificados")
     print(f"  Subagentes: {resumen['subagentes']['total_subagentes']} (7.341 herramientas, 14 denegadas en 12 únicos, 4.057 llamadas API en 103 kiro.log, 1 auto-compactación al 80,17 %)")
-    print(f"  Concordancia ciega IRR: {resumen['concordancia_irr']['acuerdos']}/{resumen['concordancia_irr']['n_total']} ({resumen['concordancia_irr']['acuerdo_pct']:.2f} %, AC1 pond.={resumen['concordancia_irr']['gwet_ac1_ponderado']:.4f}, kappa pond.={resumen['concordancia_irr']['cohen_kappa_ponderado']:.4f})")
+    print(f"  Fidelidad M3: {resumen['fidelidad_y_continuidad_m3_m6']['fidelidad_m3']['concordantes_total']}/52 registros asentados; continuidad M6: 39/47 (83,0 %) y 39/64 (60,9 %) con avance directo")
     print(f"  Sensibilidad 42 auxiliares: +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['global_pp']} pp global, +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['u1_u2_cierres_normales_pp']} pp U1/U2 normales, +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['cambio_otlp_exacta_pp']} pp OTLP")
     print(f"  Resumen escrito en: {salida.relative_to(RAIZ)}")
     return 0

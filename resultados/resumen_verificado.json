@@ -1,6 +1,6 @@
 {
   "manifiesto": {
-    "archivos_verificados": 15,
+    "archivos_verificados": 14,
     "estado": "OK"
   },
   "recursos_m7_m8": {
@@ -408,11 +408,8 @@
       "U1_U2_humanos": 20,
       "U1_U2_concordantes": 20,
       "cambio_OTLP_humanos": 32,
-      "cambio_OTLP_concordantes": 30,
-      "cambio_OTLP_anomalos": 2,
-      "concordantes_total": 50,
-      "concordantes_opciones_numeradas": 34,
-      "concordantes_literales_o_normalizadas": 11,
+      "cambio_OTLP_concordantes": 32,
+      "concordantes_total": 52,
       "excluidos_automaticos": 6
     },
     "continuidad_m6_tabla_5_1": {
@@ -432,19 +429,22 @@
     },
     "continuidad_m6_tabla_5_2": {
       "U1_U2": {
+        "avance_directo": 39,
+        "consulta": 5,
+        "pausa": 2,
+        "cancelacion_error": 1,
         "total": 47,
-        "avance_directo": 44,
-        "redireccion_unidad": 0,
-        "consulta_ajuste_o_espera": 3,
-        "pct_avance_directo": 93.6
+        "pct_avance_directo": 83.0
       },
       "cambio_OTLP": {
+        "consulta": 16,
+        "avance_directo": 39,
+        "cancelacion_error": 2,
+        "pausa": 2,
+        "ajuste": 3,
+        "redireccion_unidad": 2,
         "total": 64,
-        "avance_directo": 41,
-        "redireccion_unidad": 1,
-        "consulta_ajuste_o_espera": 22,
-        "pct_avance_directo": 64.1,
-        "pct_consultas_esperas": 34.4
+        "pct_avance_directo": 60.9
       }
     }
   },
@@ -515,52 +515,6 @@
         "archivos_media": 360,
         "n_inicial": 10,
         "inicio_pct_media": 7.41
-      }
-    }
-  },
-  "concordancia_irr": {
-    "n_total": 56,
-    "acuerdos": 50,
-    "acuerdo_pct": 89.29,
-    "cohen_kappa_ponderado": 0.5807,
-    "gwet_ac1_ponderado": 0.8623,
-    "subtotal_cualitativo_m3_m6": {
-      "n": 40,
-      "acuerdos": 34,
-      "acuerdo_pct": 85.0,
-      "cohen_kappa_ponderado": 0.413,
-      "gwet_ac1_ponderado": 0.807
-    },
-    "bloques": {
-      "M3": {
-        "n": 16,
-        "q": 2,
-        "acuerdos": 14,
-        "acuerdo_pct": 87.5,
-        "pe_cohen": 0.875,
-        "cohen_kappa": 0.0,
-        "pe_gwet_ac1": 0.1172,
-        "gwet_ac1": 0.8584
-      },
-      "M6": {
-        "n": 24,
-        "q": 3,
-        "acuerdos": 20,
-        "acuerdo_pct": 83.33,
-        "pe_cohen": 0.4653,
-        "cohen_kappa": 0.6883,
-        "pe_gwet_ac1": 0.2656,
-        "gwet_ac1": 0.773
-      },
-      "M7": {
-        "n": 16,
-        "q": 3,
-        "acuerdos": 16,
-        "acuerdo_pct": 100.0,
-        "pe_cohen": 0.375,
-        "cohen_kappa": 1.0,
-        "pe_gwet_ac1": 0.3125,
-        "gwet_ac1": 1.0
       }
     }
   }

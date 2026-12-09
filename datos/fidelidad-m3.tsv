@@ -41,7 +41,7 @@ M3_39	cambio_OTLP	Gate Approved	code-generation	u2-s0-fundacion	automatico_auton
 M3_40	cambio_OTLP	Question Answered	functional-design	u13-s0-otlp	humano	si	concordante	M3_RESPUESTA_AFIRMATIVA
 M3_41	cambio_OTLP	Question Answered	code-generation	u1-s0-esqueleto	humano	si	concordante	M3_OPCION_INEQUIVOCA
 M3_42	cambio_OTLP	Question Answered	functional-design	global	humano	si	concordante	M3_OPCIONES_INEQUIVOCAS
-M3_43	cambio_OTLP	Question Answered	code-generation	global	humano	si	anomalo_indeterminado	M3_ANOMALIA_MENSAJE_ABIERTO
+M3_43	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_DELEGACION_EXPLICITA
 M3_44	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_PARAFRASIS_FIEL
 M3_45	cambio_OTLP	Question Answered	functional-design	u13-s0-otlp	humano	si	concordante	M3_OPCION_INEQUIVOCA
 M3_46	cambio_OTLP	Question Answered	functional-design	u13-s0-otlp	humano	si	concordante	M3_OPCION_INEQUIVOCA
@@ -49,7 +49,7 @@ M3_47	cambio_OTLP	Plan Approval Recorded	code-generation	u13-s0-otlp	humano	si	c
 M3_48	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
 M3_49	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_LITERAL_NORMALIZADA
 M3_50	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_LITERAL_NORMALIZADA
-M3_51	cambio_OTLP	Question Answered	code-generation	global	humano	si	anomalo_indeterminado	M3_ANOMALIA_ETIQUETAS_CRUZADAS
+M3_51	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
 M3_52	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCIONES_INEQUIVOCAS
 M3_53	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA
 M3_54	cambio_OTLP	Question Answered	code-generation	global	humano	si	concordante	M3_OPCION_INEQUIVOCA

@@ -193,13 +193,13 @@ body_md = re.sub(r'(?m)^## 1\. ', r'\\clearpage\n\n## 1. ', body_md, count=1)
 body_md = re.sub(r'(?m)^## 7\. ', r'\\clearpage\n\n## 7. ', body_md, count=1)
 body_md = re.sub(
     r'(?m)^## 8\. ',
-    r'\\clearpage\n\\begingroup\\renewcommand{\\guiaTableSize}{\\footnotesize}\\footnotesize\\renewcommand{\\arraystretch}{1.04}\\titlespacing*{\\subsection}{0pt}{5pt}{2pt}\n\n## 8. ',
+    r'\\clearpage\n\\begingroup\\renewcommand{\\guiaTableSize}{\\small}\\small\\renewcommand{\\arraystretch}{0.98}\\titlespacing*{\\subsection}{0pt}{5pt}{2pt}\n\n## 8. ',
     body_md,
     count=1,
 )
 body_md = re.sub(
     r'(?m)^## Anexo técnico',
-    r'\\endgroup\n\\clearpage\n\n## Anexo técnico',
+    r'\\endgroup\n\\clearpage\n\\phantomsection\\addcontentsline{toc}{part}{\\color{moNavy}Anexo técnico: órdenes de magnitud y calibración}\n\n## Anexo técnico',
     body_md,
     count=1,
 )
@@ -257,7 +257,8 @@ body_md = "".join(
 )
 
 intro_bottom_wrapped = (
-    "\n\\begingroup\\renewcommand{\\guiaTableSize}{\\footnotesize}\\footnotesize\\renewcommand{\\arraystretch}{1.04}\n"
+    "\n\\vspace{6pt}\\phantomsection\\addcontentsline{toc}{section}{Decisión rápida: cuándo adoptar este enfoque y cuándo evitarlo}\n"
+    "\\begingroup\\renewcommand{\\guiaTableSize}{\\small}\\small\\renewcommand{\\arraystretch}{1.06}\n"
     + intro_bottom_md
     + "\n\\endgroup\n"
     if intro_bottom_md
@@ -341,7 +342,7 @@ render_md = (
 }
 \newsavebox{\moaidlcbox}
 \newenvironment{aidlcbox}{%
-  \par\vspace{1.5pt}\begin{lrbox}{\moaidlcbox}\begin{minipage}{\dimexpr\linewidth-19pt\relax}\footnotesize\color{moSlate}%
+  \par\vspace{1.5pt}\begin{lrbox}{\moaidlcbox}\begin{minipage}{\dimexpr\linewidth-19pt\relax}\small\color{moSlate}%
 }{%
   \end{minipage}\end{lrbox}%
   \noindent\begin{tikzpicture}
@@ -354,6 +355,7 @@ render_md = (
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{etoolbox}
+\makeatletter\patchcmd{\l@part}{2.25em}{0.9em}{}{}\patchcmd{\l@section}{1.0em}{0.25em}{}{}\makeatother
 \newcommand{\guiaTableSize}{\small}
 \AtBeginEnvironment{longtable}{\guiaTableSize\renewcommand{\arraystretch}{1.10}}
 
@@ -374,8 +376,8 @@ render_md = (
 \renewcommand{\texttt}[1]{\leavevmode{\color{moNavy}\oldtexttt{#1}}}
 \AtBeginDocument{%
   \definecolor{shadecolor}{HTML}{F4F7FA}%
-  \ifdef{\Shaded}{\AtBeginEnvironment{Shaded}{\footnotesize\vspace{-2pt}}}{}%
-  \ifdef{\Highlighting}{\AtBeginEnvironment{Highlighting}{\footnotesize}}{}%
+  \ifdef{\Shaded}{\AtBeginEnvironment{Shaded}{\small\vspace{-2pt}}}{}%
+  \ifdef{\Highlighting}{\AtBeginEnvironment{Highlighting}{\small}}{}%
 }
 """,
     encoding="utf-8",
@@ -388,7 +390,7 @@ run(
     "--shift-heading-level-by=-1",
     "--pdf-engine=xelatex",
     "-M", "title=" + title[2:],
-    "-M", "author=Morris & Opazo · Dirección, arquitectura y desarrollo · AI-DLC v2.11.2",
+    "-M", "author=Morris & Opazo · Edición de diciembre de 2026 · Válida para AI-DLC v2.11.2 sobre Kiro CLI 2.35.1",
     "-M", "date=",
     "-M", "lang=es-CL",
     "-V", "geometry:margin=19mm",

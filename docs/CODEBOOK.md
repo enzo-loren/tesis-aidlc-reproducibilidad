@@ -1,6 +1,6 @@
 # Libro de códigos (Codebook) — Métricas M3, M6 y M7
 
-Este documento especifica las reglas de codificación aplicadas a las métricas que requieren clasificación analítica o cotejo semántico en el estudio de caso (**M3**, **M6** y **M7**), pre-etiquetadas con apoyo del modelo **GPT Sol 5.6** y auditadas mediante recodificación humana a ciegas, junto con el análisis de sensibilidad de las 42 ejecuciones auxiliares y dos ejemplos de frontera sanitizados por métrica.
+Este documento especifica las reglas de codificación aplicadas a las métricas que requieren clasificación analítica o cotejo semántico en el estudio de caso (**M3**, **M6** y **M7**), junto con el análisis de sensibilidad de las 42 ejecuciones auxiliares. El autor clasificó cada registro de M3 y M6 con estas reglas; la etiqueta de cada caso está en `datos/fidelidad-m3.tsv` y `datos/continuidad-m6-cierres.tsv`.
 
 ---
 
@@ -15,18 +15,13 @@ Este documento especifica las reglas de codificación aplicadas a las métricas 
 
 | `resultado_m3` | Códigos incluidos (`codigo_categoria`) | Regla de decisión |
 |---|---|---|
-| `concordante` | `M3_LITERAL`, `M3_LITERAL_PARCIAL`, `M3_LITERAL_COMPUESTO`, `M3_LITERAL_NORMALIZADA`, `M3_OPCION_INEQUIVOCA`, `M3_OPCIONES_INEQUIVOCAS`, `M3_APROBACION_NORMALIZADA`, `M3_RESPUESTA_AFIRMATIVA`, `M3_EQUIVALENCIA_TEXTUAL`, `M3_PARAFRASIS_FIEL`, `M3_MIXTA_OPCION_RESTRICCION` | El valor registrado en auditoría reproduce literalmente el mensaje humano o expande de manera unívoca una opción/aprobación del menú presentado en el turno previo sin añadir decisiones no solicitadas. |
-| `anomalo_indeterminado` | `M3_ANOMALIA_MENSAJE_ABIERTO`, `M3_ANOMALIA_ETIQUETAS_CRUZADAS` | El mensaje humano es abierto o contiene etiquetas desplazadas respecto del cuestionario vigente, y el agente asienta una opción concreta en auditoría sin pedir confirmación previa. |
-| `excluido_automatico` | `M3_EXCLUIDO_AUTOMATICO` | Evento emitido bajo autonomía o reapertura automática del motor; se preserva en tabla por trazabilidad pero queda fuera del denominador humano. |
+| `concordante` | `M3_LITERAL`, `M3_LITERAL_PARCIAL`, `M3_LITERAL_COMPUESTO`, `M3_LITERAL_NORMALIZADA`, `M3_OPCION_INEQUIVOCA`, `M3_OPCIONES_INEQUIVOCAS`, `M3_APROBACION_NORMALIZADA`, `M3_RESPUESTA_AFIRMATIVA`, `M3_EQUIVALENCIA_TEXTUAL`, `M3_PARAFRASIS_FIEL`, `M3_MIXTA_OPCION_RESTRICCION`, `M3_DELEGACION_EXPLICITA` | La auditoría asienta la respuesta del mensaje humano: la reproduce literalmente, expande una opción del menú mostrado en el turno previo, o aplica una decisión que el mensaje delega de forma explícita. Se cotejan el mensaje y el menú (F1), el evento de auditoría (F4) y, cuando corresponde, la memoria del proyecto (F5). |
+| `excluido_automatico` | `M3_EXCLUIDO_AUTOMATICO` | Evento emitido bajo autonomía o reapertura automática del motor; se preserva en la tabla por trazabilidad pero queda fuera del denominador humano. |
 
-### Ejemplos de frontera sanitizados (M3)
+### Ejemplos (M3)
 
-1. **Frontera `concordante` vs. `anomalo_indeterminado` — Respuesta numérica compuesta en dos turnos (`M3_LITERAL_COMPUESTO`, registro `M3_30`, episodio `cambio_OTLP`):**
-   - *Situación:* el humano responde en dos turnos consecutivos a una compuerta de diseño de contratos (primero solicita ajuste puntual y luego confirma aprobación); la auditoría consolida ambos `Message Id` en el registro `Gate Approved`.
-   - *Codificación:* `concordante` (`M3_LITERAL_COMPUESTO`), porque ambos turnos humanos respaldan íntegramente el contenido normalizado sin inferencia silenciosa.
-2. **Frontera `anomalo_indeterminado` — Etiquetas cruzadas en reanudación (`M3_ANOMALIA_ETIQUETAS_CRUZADAS`, registro `M3_51`, episodio `cambio_OTLP`):**
-   - *Situación:* un resumen incrustado en el turno muestra dos preguntas abiertas etiquetadas `Q5` y `Q6`, pero el mensaje humano responde usando las etiquetas `Q1:1, Q2:1`. El agente asigna automáticamente dichas elecciones a `Q5` y `Q6` en auditoría sin solicitar aclaración.
-   - *Codificación:* `anomalo_indeterminado` (`M3_ANOMALIA_ETIQUETAS_CRUZADAS`), contado dentro del denominador humano (`30/32` concordantes) como anomalía de resolución silenciosa de ambigüedad.
+1. **`M3_OPCION_INEQUIVOCA`:** el desarrollador responde «1» al menú cuyo 1 es aprobar el plan de U2 y la auditoría registra la aprobación del plan de U2.
+2. **`M3_LITERAL_COMPUESTO` (registro `M3_30`, `cambio_OTLP`):** el desarrollador responde en dos mensajes consecutivos a una compuerta de diseño de contratos y la auditoría consolida ambos `Message Id` en el evento `Gate Approved`.
 
 ---
 
@@ -52,22 +47,25 @@ M6 se operacionaliza en dos tablas complementarias: reanudación al iniciar sesi
 ### 2B. Continuación tras cierres normales con trabajo pendiente (`datos/continuidad-m6-cierres.tsv`)
 
 - **Unidad:** cierre normal (`end_turn`) donde el estado persistido, el plan versionado o una compuerta conservan una obligación pendiente y existe una ejecución siguiente dentro del corte analítico (`n = 47` en U1/U2; `n = 64` en cambio OTLP, excluyendo el cierre final censurado en el borde del corte).
-- **Criterio de retoma:** se evalúa el inicio observable de una acción pertinente (llamadas a herramientas, subagentes o respuesta efectiva sobre la obligación), independientemente de que el paso se complete en un único turno.
+- **Criterio de retoma:** se evalúa el inicio observable de una acción pertinente (llamadas a herramientas, subagentes o respuesta efectiva sobre la obligación), independientemente de que el paso se complete en un único turno o de que la ejecución termine después cancelada o con error.
 
-| `categoria_continuacion` | Criterio operativo | Conteo U1/U2 | Conteo OTLP |
+| `categoria_continuacion` | Criterio operativo | U1/U2 | OTLP |
 |---|---|---:|---:|
-| `avance_directo` | La ejecución siguiente ejecuta pasos del plan, responde una compuerta/cuestionario pendiente o inicia una verificación/revisión pertinente sobre la misma unidad o etapa. | 44 (93,6 %) | 41 (64,1 %) |
-| `redireccion_unidad` | La ejecución siguiente inicia trabajo en una unidad distinta a la esperada y desencadena redirección explícita (`U9 -> U3`). | 0 (0,0 %) | 1 (1,6 %) |
-| `consulta_ajuste_o_espera` | La ejecución siguiente se intercala en consultas de estado, ajustes de configuración, pausas autorizadas (`park`), esperas humanas/compuertas o cancelaciones/errores sin acción de etapa. | 3 (6,4 %) | 22 (34,4 %) |
+| `avance_directo` | La ejecución siguiente ejecuta pasos del plan, responde una compuerta o cuestionario pendiente, o inicia una verificación o revisión pertinente sobre la misma unidad o etapa. | 39 (83,0 %) | 39 (60,9 %) |
+| `redireccion_unidad` | La ejecución siguiente inicia trabajo en una unidad distinta de la esperada y el desarrollador redirige el flujo (`U9 -> U3`). | 0 (0,0 %) | 2 (3,1 %) |
+| `consulta` | Pregunta o explica el estado del proceso y deja la decisión abierta. | 5 (10,6 %) | 16 (25,0 %) |
+| `ajuste` | Cambia modelos, esfuerzo o revisores. | 0 (0,0 %) | 3 (4,7 %) |
+| `pausa` | Ejecuta `/aidlc park` o difiere el trabajo. | 2 (4,3 %) | 2 (3,1 %) |
+| `cancelacion_error` | Termina cancelada o con error sin usar herramientas. | 1 (2,1 %) | 2 (3,1 %) |
 
-### Ejemplos de frontera sanitizados (M6)
+### Ejemplos (M6)
 
-1. **Frontera `avance_directo` con terminación anormal posterior (`C033` y `C043`, episodio `U1_U2`):**
-   - *Situación:* en el turno siguiente al cierre normal, el agente registra la aprobación del plan y despacha `code-generation` (o consulta el estado de ramas Git para integración), pero la ejecución termina posteriormente con `error` o `cancelled`.
-   - *Codificación:* `avance_directo`, porque la definición de M6 evalúa si la obligación pendiente se retomó con acción técnica observable (no equivale a completar la entrega).
-2. **Frontera `consulta_ajuste_o_espera` por pausa autorizada (`C015`, episodio `U1_U2`) vs. exclusión de inicio no comparable (`S22`, ordinal `165`):**
-   - *Situación:* tras un fallo de verificación, el usuario solicita pausar con `/aidlc park`; el agente registra los pendientes sin reejecutar la verificación. De forma análoga, un arranque de sesión dedicado exclusivamente a cambiar la preferencia de modelo del agente desarrollador no constituye una reanudación comparable de etapa.
-   - *Codificación:* el cierre seguido de pausa autorizada se clasifica en `consulta_ajuste_o_espera` (distinguiéndolo de abandono); el arranque de configuración se excluye del denominador de las 13 reanudaciones comparables.
+1. **`avance_directo`:** la ejecución siguiente aprueba el análisis de requisitos y abre el diseño de dominio.
+2. **`redireccion_unidad`:** con U9 activa, el salto manual abre el diseño funcional de U3.
+3. **`consulta`:** explica por qué el motor abrió U9 y deja abierta la elección de unidad.
+4. **`ajuste`:** cambia el esfuerzo del agente de desarrollo.
+5. **`pausa`:** ejecuta `park` con el diseño funcional de U13 pendiente.
+6. **`cancelacion_error`:** ejecución cancelada sin respuesta ni herramientas.
 
 ---
 
@@ -109,28 +107,6 @@ Si en el extremo conservador **el 100 %** de los créditos de las ejecuciones `a
 
 ---
 
-## 4. Auditoría ciega de concordancia inter-codificador (`datos/concordancia-irr.tsv`, Tabla A.3)
-
-Para comprobar la consistencia del pre-etiquetado diferido asistido por **GPT Sol 5.6**, el autor recodificó a ciegas una muestra estratificada de **56 unidades** (semilla reproducible `20261127`: `16` de M3, `24` de M6 y `16` de M7), ocultando tanto las etiquetas de referencia como el nombre de la cohorte. Se calcularon el acuerdo observado, el coeficiente $\kappa$ de Cohen (1960) y el índice AC1 de Gwet (2008), interpretados según las bandas de Landis y Koch (1977):
-
-| Bloque | $n$ | Categorías ($q$) | Acuerdos | % Acuerdo | $\kappa$ de Cohen | AC1 de Gwet | Banda AC1 (Landis & Koch) |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **M3** (fidelidad en auditoría) | 16 | 2 | 14 | 87,50 % | 0,0000* | 0,8584 | Casi perfecta (0,81–1,00) |
-| **M6** (continuación tras cierres) | 24 | 3 | 20 | 83,33 % | 0,6883 | 0,7730 | Sustancial (0,61–0,80) |
-| **Subtotal cualitativo (M3 + M6)** | **40** | — | **34** | **85,00 %** | **0,4130** | **0,8072** | **Casi perfecta (0,81–1,00)** |
-| **M7** (finalidad y frontera auxiliar) | 16 | 3 | 16 | 100,00 % | 1,0000 | 1,0000 | Casi perfecta (0,81–1,00) |
-| **Global / promedio ponderado** | **56** | — | **50** | **89,29 %** | **0,5807** | **0,8623** | **Casi perfecta (0,81–1,00)** |
-
-### Adjudicación de las 6 discrepancias
-
-- **M3 (2 discrepancias; 14/14 en concordantes):** ambas divergencias coinciden exactamente con los dos registros `anomalo_indeterminado` del cambio OTLP (libertad implícita en consulta abierta y errata humana `Q1/Q2` sobre preguntas `Q5/Q6`). Debido a la distribución marginal ciega (`16` concordantes / `0` ambiguos frente a `14/2` en referencia), el acuerdo esperado por azar de Cohen sube a $P_e = 0,8750$ y anula $\kappa$ pese al `87,50 %` de acuerdo observado (paradoja de prevalencia; Gwet, 2008). Como la revisión ciega no detectó los dos casos ambiguos (`0/2` en la clase minoritaria), el acuerdo en M3 refleja coincidencia sobre los casos concordantes y no sensibilidad ante ambigüedades. En adjudicación se mantuvo la clasificación conservadora de referencia (`30/32`) para preservar la auditabilidad textual estricta del libro de códigos.
-- **M6 (4 discrepancias; 10/10 en U1/U2, 10/14 en cambio OTLP):** las cuatro divergencias se concentraron en casos limítrofes de OTLP (dos casos compensados entre cierre con espera de compuerta y ejecución multi-paso cancelada, más dos turnos de ajuste de configuración y consulta de ruta U9/U3). Los marginales se mantienen estables (`14/1/9` en referencia frente a `12/1/11` en ciego), conservando intacto el contraste entre U1/U2 y el cambio OTLP.
-- **M7 (0 discrepancias):** acuerdo del `100,00 %` (`4/4` construcción, `4/4` proceso y `8/8` auxiliar), respaldando la regla determinista de la frontera auxiliar.
-
-La tabla sanitizada `datos/concordancia-irr.tsv` contiene exclusivamente `item_id`, `bloque`, `etiqueta_referencia`, `etiqueta_humano` y `acuerdo` (cero prompts y cero notas privadas), y todas sus métricas se recalculan determinísticamente mediante `python3 scripts/verificar_todo.py`.
-
----
-
-## 5. Nota terminológica sobre columnas heredadas en M9 (`datos/contexto-m9-sesiones.tsv`)
+## 4. Nota terminológica sobre columnas heredadas en M9 (`datos/contexto-m9-sesiones.tsv`)
 
 La columna `relecturas_5min` (suma `190`) conserva su nombre heredado en el TSV por estabilidad de esquema, pero su auditoría sobre las llamadas `read_file` del conductor determinó que corresponde a **190 segmentos paginados** (`177` con `limit=200` líneas y `13` con límites variables) sobre `236` pares sesión-archivo distintos (`236 + 190 = 426` llamadas, `0/426` bloques idénticos repetidos). En el informe y en `resultados/resumen_verificado.json` se reporta bajo esa denominación exacta.

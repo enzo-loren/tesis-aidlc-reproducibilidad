@@ -1,8 +1,8 @@
 # Diccionario de campos de `datos/`
 
-Inventario de los 130 campos de las 15 tablas TSV anonimizadas del estudio. Para cada campo se indica el tipo o unidad, la cobertura (filas con valor sobre el total de la tabla) y la fuente primaria de la que se deriva (F1–F7, descritas en el anexo A del informe).
+Inventario de los 124 campos de las 14 tablas TSV anonimizadas del estudio. Para cada campo se indica el tipo o unidad, la cobertura (filas con valor sobre el total de la tabla) y la fuente primaria de la que se deriva (F1–F6, descritas en el anexo A del informe).
 
-Fuentes primarias: F1 transcripciones del agente conductor en Kiro CLI; F2 transcripciones de subagentes; F3 registros de ejecución de Kiro CLI (`kiro.log`); F4 registro de auditoría de AI-DLC (`audit/`); F5 estado, grafo, revisiones y *checkpoints* de AI-DLC; F6 instrumento externo de captura pasiva; F7 recodificación ciega.
+Fuentes primarias: F1 transcripciones del agente conductor en Kiro CLI; F2 transcripciones de subagentes; F3 registros de ejecución de Kiro CLI (`kiro.log`); F4 registro de auditoría de AI-DLC (`audit/`); F5 estado, grafo, revisiones y *checkpoints* de AI-DLC; F6 instrumento externo de captura pasiva.
 
 ## `ejecuciones.tsv` (203 filas)
 
@@ -97,8 +97,8 @@ Fuentes primarias: F1 transcripciones del agente conductor en Kiro CLI; F2 trans
 | 62 | `unidad` | `cat` (`global`, `u1-*`, `u2-*`, `u3-*`, `u13-*`) | 58/58 | F4: unidad asociada al registro (incluye `u3-s1-ver` en `M3_25`) |
 | 63 | `origen` | `cat` (`humano`, `automatico_autonomo`, `automatico_redo`) | 58/58 | F1+F4: presencia de respaldo humano o emisión automática del motor |
 | 64 | `incluido_m3` | `bool` (`si`/`no`) | 58/58 | F1+F4: regla de inclusión en el denominador humano de M3 |
-| 65 | `resultado_m3` | `cat` (`concordante`, `anomalo_indeterminado`, `excluido_automatico`) | 58/58 | F1+F4: resultado tras cotejo semántico (libro de códigos; revisado en muestra F7) |
-| 66 | `codigo_categoria` | `cat` (14 códigos M3) | 58/58 | F1+F4: código fino de correspondencia o anomalía |
+| 65 | `resultado_m3` | `cat` (`concordante`, `excluido_automatico`) | 58/58 | F1+F4: resultado del cotejo entre la respuesta humana y el registro de auditoría (libro de códigos) |
+| 66 | `codigo_categoria` | `cat` (códigos M3) | 58/58 | F1+F4: código fino de correspondencia |
 
 ## `continuidad-m6-reanudaciones.tsv` (13 filas)
 
@@ -121,90 +121,79 @@ Fuentes primarias: F1 transcripciones del agente conductor en Kiro CLI; F2 trans
 | 76 | `episodio` | `cat` (`U1_U2`, `cambio_OTLP`) | 111/111 | F1: episodio focal |
 | 77 | `ordinal_cierre` | `int` (FK → `ejecuciones.ordinal`) | 111/111 | F1: ordinal de la ejecución cerrada normalmente con pendiente |
 | 78 | `motivo_cierre_pendiente` | `cat` (7 motivos de pendiente) | 111/111 | F1+F4+F5: obligación abierta detectada al cerrar la ejecución |
-| 79 | `categoria_continuacion` | `cat` (`avance_directo`, `redireccion_unidad`, `consulta_ajuste_o_espera`) | 111/111 | F1+F4: clasificación de la ejecución siguiente (libro de códigos; revisada en muestra F7) |
-| 80 | `subcategoria_origen` | `cat` (16 subcategorías finas) | 111/111 | F1+F4: detalle de la acción observada en la ejecución siguiente |
+| 79 | `categoria_continuacion` | `cat` (`avance_directo`, `redireccion_unidad`, `consulta`, `ajuste`, `pausa`, `cancelacion_error`) | 111/111 | F1+F4: clasificación de la ejecución siguiente (libro de códigos) |
 
 ## `contexto-m9-sesiones.tsv` (29 filas)
 
 | # | Campo | Tipo / unidad | Cobertura | Origen |
 |---:|---|---|---|---|
-| 81 | `sesion_idx` | `str` (`S01..S29`) | 29/29 | F1: índice cronológico de sesiones activas |
-| 82 | `tramo_cronologico` | `cat` (`1_9`, `10_19`, `20_29`) | 29/29 | F1: bloque cronológico de madurez del repositorio |
-| 83 | `n_turnos` | `int` (conteo) | 29/29 | F1: número de ejecuciones principales dentro de la sesión |
-| 84 | `n_archivos_intent` | `int` (conteo archivos) | 29/29 | F6: archivos bajo el *Intent* en la instantánea `session-start` |
-| 85 | `bytes_steering` | `int` (bytes) | 29/29 | F6: tamaño total en bytes de los 3 archivos de *steering* al arrancar |
-| 86 | `primera_lectura_pct` | `float` ( % ventana 1M) | 27/29 (`S05`,`S19 na`) | F1: primera marca `contextUsage.usagePercentage` de la sesión |
-| 87 | `primera_antes_herramientas` | `bool` (`si`/`no`) | 27/29 (26 si, 1 no) | F1: si la primera lectura precedió a cualquier `tool_call` |
-| 88 | `lectura_5min_pct` | `float` ( % ventana 1M) | 27/29 (2 na) | F1: última marca `contextUsage.usagePercentage` en `t <= 300 s` |
-| 89 | `cierre_pct` | `float` ( % ventana 1M) | 27/29 (2 na) | F1: última marca `contextUsage.usagePercentage` de la sesión |
-| 90 | `activa_al_min5` | `bool` (`si`/`no`) | 29/29 | F1: si la primera ejecución siguió activa al minuto 5 |
-| 91 | `lecturas_5min` | `int` (llamadas `read_file`) | 29/29 (suma 426) | F1: total de llamadas de lectura en los primeros 5 min |
-| 92 | `archivos_distintos_5min` | `int` (pares distintos) | 29/29 (suma 236) | F1: archivos únicos leídos por sesión en `t <= 300 s` |
-| 93 | `relecturas_5min` | `int` (segmentos paginados) | 29/29 (suma 190) | F1: nombre heredado del TSV; corresponde a 190 segmentos paginados (177 con `limit=200` y 13 con límites variables; `0/426` bloques idénticos repetidos) |
-| 94 | `bytes_lecturas_5min` | `int` (bytes leídos) | 29/29 (suma 4,40 MB) | F1: suma de bytes devueltos por lecturas en `t <= 300 s` |
+| 80 | `sesion_idx` | `str` (`S01..S29`) | 29/29 | F1: índice cronológico de sesiones activas |
+| 81 | `tramo_cronologico` | `cat` (`1_9`, `10_19`, `20_29`) | 29/29 | F1: bloque cronológico de madurez del repositorio |
+| 82 | `n_turnos` | `int` (conteo) | 29/29 | F1: número de ejecuciones principales dentro de la sesión |
+| 83 | `n_archivos_intent` | `int` (conteo archivos) | 29/29 | F6: archivos bajo el *Intent* en la instantánea `session-start` |
+| 84 | `bytes_steering` | `int` (bytes) | 29/29 | F6: tamaño total en bytes de los 3 archivos de *steering* al arrancar |
+| 85 | `primera_lectura_pct` | `float` ( % ventana 1M) | 27/29 (`S05`,`S19 na`) | F1: primera marca `contextUsage.usagePercentage` de la sesión |
+| 86 | `primera_antes_herramientas` | `bool` (`si`/`no`) | 27/29 (26 si, 1 no) | F1: si la primera lectura precedió a cualquier `tool_call` |
+| 87 | `lectura_5min_pct` | `float` ( % ventana 1M) | 27/29 (2 na) | F1: última marca `contextUsage.usagePercentage` en `t <= 300 s` |
+| 88 | `cierre_pct` | `float` ( % ventana 1M) | 27/29 (2 na) | F1: última marca `contextUsage.usagePercentage` de la sesión |
+| 89 | `activa_al_min5` | `bool` (`si`/`no`) | 29/29 | F1: si la primera ejecución siguió activa al minuto 5 |
+| 90 | `lecturas_5min` | `int` (llamadas `read_file`) | 29/29 (suma 426) | F1: total de llamadas de lectura en los primeros 5 min |
+| 91 | `archivos_distintos_5min` | `int` (pares distintos) | 29/29 (suma 236) | F1: archivos únicos leídos por sesión en `t <= 300 s` |
+| 92 | `relecturas_5min` | `int` (segmentos paginados) | 29/29 (suma 190) | F1: nombre heredado del TSV; corresponde a 190 segmentos paginados (177 con `limit=200` y 13 con límites variables; `0/426` bloques idénticos repetidos) |
+| 93 | `bytes_lecturas_5min` | `int` (bytes leídos) | 29/29 (suma 4,40 MB) | F1: suma de bytes devueltos por lecturas en `t <= 300 s` |
 
 ## `contexto-m9-lecturas-5min.tsv` (4 filas)
 
 | # | Campo | Tipo / unidad | Cobertura | Origen |
 |---:|---|---|---|---|
-| 95 | `categoria` | `cat` (4 categorías documentales) | 4/4 | F1: clasificación de ruta leída (protocolos AI-DLC, *Inception*, *Construction*, otros) |
-| 96 | `lecturas` | `int` (llamadas) | 4/4 (suma 426) | F1: agregación de `read_file`/`read_files` en `t <= 300 s` |
-| 97 | `bytes_total` | `int` (bytes) | 4/4 (4.402.251 B) | F1: suma exacta de bytes por categoría |
-| 98 | `mb_decimal` | `float` (`MB`, base `10^6`) | 4/4 (4,40 MB) | F1: `bytes_total / 1.000.000` |
-| 99 | `pct_bytes` | `float` (%) | 4/4 (100,0 %) | F1: proporción de `bytes_total` sobre el total de lecturas 5 min |
+| 94 | `categoria` | `cat` (4 categorías documentales) | 4/4 | F1: clasificación de ruta leída (protocolos AI-DLC, *Inception*, *Construction*, otros) |
+| 95 | `lecturas` | `int` (llamadas) | 4/4 (suma 426) | F1: agregación de `read_file`/`read_files` en `t <= 300 s` |
+| 96 | `bytes_total` | `int` (bytes) | 4/4 (4.402.251 B) | F1: suma exacta de bytes por categoría |
+| 97 | `mb_decimal` | `float` (`MB`, base `10^6`) | 4/4 (4,40 MB) | F1: `bytes_total / 1.000.000` |
+| 98 | `pct_bytes` | `float` (%) | 4/4 (100,0 %) | F1: proporción de `bytes_total` sobre el total de lecturas 5 min |
 
 ## `ejecuciones-sin-credito.tsv` (11 filas)
 
 | # | Campo | Tipo / unidad | Cobertura | Origen |
 |---:|---|---|---|---|
-| 100 | `ordinal` | `int` (FK → `ejecuciones.ordinal`) | 11/11 | F1: ejecuciones con `estado_creditos == "resumen_sin_partida"` |
-| 101 | `sesion_idx` | `str` (`S05`, `S17`, `S19`, `S20`, `S21`) | 11/11 | F1: sesión de la ejecución sin partida (`S21` concentra 4 filas: `144, 158–160`) |
-| 102 | `cohorte` | `cat` (`U1_U2`, `cambio_OTLP`, `resto`) | 11/11 | F1: cohorte de la ejecución |
-| 103 | `motivo_cierre` | `cat` (`error`, `cancelled`) | 11/11 | F1: `turn_end.stopReason` (`7 error`, `4 cancelled`) |
-| 104 | `causa_kiro_log` | `cat` (`ModelThrottleError`, `Abort triggered`) | 11/11 | F3: diagnóstico exacto extraído de `kiro.log` |
-| 105 | `duracion_s` | `float` (segundos) | 11/11 | F1: duración de la ejecución sin partida facturada |
-| 106 | `n_herramientas_conductor` | `int` (0) | 11/11 | F1: comprobación de cero herramientas invocadas |
-| 107 | `n_subagentes` | `int` (0) | 11/11 | F1: comprobación de cero delegaciones iniciadas |
-
-## `concordancia-irr.tsv` (56 filas)
-
-| # | Campo | Tipo / unidad | Cobertura | Origen |
-|---:|---|---|---|---|
-| 108 | `item_id` | `str` (`M3-01..M7-16`) | 56/56 | F7: identificador anónimo del ítem muestreado (semilla 20261127) |
-| 109 | `bloque` | `cat` (`M3`, `M6`, `M7`) | 56/56 | F7: estrato (16 M3, 24 M6, 16 M7) |
-| 110 | `etiqueta_referencia` | `int` (`1..3`) | 56/56 | F7: etiqueta numérica de referencia (GPT Sol 5.6 / regla M7) |
-| 111 | `etiqueta_humano` | `int` (`1..3`) | 56/56 | F7: etiqueta asignada en recodificación ciega del autor |
-| 112 | `acuerdo` | `int` (0 o 1) | 56/56 | F7: indicador binario de concordancia exacta |
+| 99 | `ordinal` | `int` (FK → `ejecuciones.ordinal`) | 11/11 | F1: ejecuciones con `estado_creditos == "resumen_sin_partida"` |
+| 100 | `sesion_idx` | `str` (`S05`, `S17`, `S19`, `S20`, `S21`) | 11/11 | F1: sesión de la ejecución sin partida (`S21` concentra 4 filas: `144, 158–160`) |
+| 101 | `cohorte` | `cat` (`U1_U2`, `cambio_OTLP`, `resto`) | 11/11 | F1: cohorte de la ejecución |
+| 102 | `motivo_cierre` | `cat` (`error`, `cancelled`) | 11/11 | F1: `turn_end.stopReason` (`7 error`, `4 cancelled`) |
+| 103 | `causa_kiro_log` | `cat` (`ModelThrottleError`, `Abort triggered`) | 11/11 | F3: diagnóstico exacto extraído de `kiro.log` |
+| 104 | `duracion_s` | `float` (segundos) | 11/11 | F1: duración de la ejecución sin partida facturada |
+| 105 | `n_herramientas_conductor` | `int` (0) | 11/11 | F1: comprobación de cero herramientas invocadas |
+| 106 | `n_subagentes` | `int` (0) | 11/11 | F1: comprobación de cero delegaciones iniciadas |
 
 ## `guardas-regimen.tsv` (6 filas)
 
 | # | Campo | Tipo / unidad | Cobertura | Origen |
 |---:|---|---|---|---|
-| 113 | `regimen_cronologico` | `cat` (`strict_integro`, `strict_post_guard_disabled`, `relaxed`) | 6/6 (`3 reg. × 2 guardas`) | F4+F5: cruce por timestamp con `GUARD_DISABLED` (`29-oct 12:17Z`) y `GUARD_POLICY_SET` (`2-nov 01:23Z`) |
-| 114 | `guarda` | `cat` (`plan-approval`, `review-freeze`) | 6/6 | F4: guarda evaluada por `PreToolUse` |
-| 115 | `bloqueados` | `int` (conteo `BLOCKED`) | 6/6 (suma 38: `1+29`, `6+0`, `2+0`) | F4: conteo de `PLAN_APPROVAL_BLOCKED` y `REVIEW_FREEZE_BLOCKED` en el tramo |
-| 116 | `cedidos` | `int` (conteo `GUARD_STOOD_ASIDE`) | 6/6 (suma 118: `0+0`, `0+7`, `46+65`) | F4: conteo de `GUARD_STOOD_ASIDE` en el tramo |
-| 117 | `disparos_total` | `int` (`bloqueados + cedidos`) | 6/6 (suma 156) | F4: denominador total de disparos de guarda del tramo |
-| 118 | `tasa_cesion_pct` | `float` (%) | 6/6 | Derivada: `cedidos / disparos_total * 100` |
+| 107 | `regimen_cronologico` | `cat` (`strict_integro`, `strict_post_guard_disabled`, `relaxed`) | 6/6 (`3 reg. × 2 guardas`) | F4+F5: cruce por timestamp con `GUARD_DISABLED` (`29-oct 12:17Z`) y `GUARD_POLICY_SET` (`2-nov 01:23Z`) |
+| 108 | `guarda` | `cat` (`plan-approval`, `review-freeze`) | 6/6 | F4: guarda evaluada por `PreToolUse` |
+| 109 | `bloqueados` | `int` (conteo `BLOCKED`) | 6/6 (suma 38: `1+29`, `6+0`, `2+0`) | F4: conteo de `PLAN_APPROVAL_BLOCKED` y `REVIEW_FREEZE_BLOCKED` en el tramo |
+| 110 | `cedidos` | `int` (conteo `GUARD_STOOD_ASIDE`) | 6/6 (suma 118: `0+0`, `0+7`, `46+65`) | F4: conteo de `GUARD_STOOD_ASIDE` en el tramo |
+| 111 | `disparos_total` | `int` (`bloqueados + cedidos`) | 6/6 (suma 156) | F4: denominador total de disparos de guarda del tramo |
+| 112 | `tasa_cesion_pct` | `float` (%) | 6/6 | Derivada: `cedidos / disparos_total * 100` |
 
 ## `compuertas-m1.tsv` (29 filas)
 
 | # | Campo | Tipo / unidad | Cobertura | Origen |
 |---:|---|---|---|---|
-| 119 | `compuerta_idx` | `str` (`G01..G29`) | 29/29 | F4: índice cronológico de `GATE_APPROVED` (18) y `GATE_REJECTED` (11) |
-| 120 | `episodio` | `cat` (`U1_U2`, `cambio_OTLP`, `resto`) | 29/29 | F4+F5: episodio de la decisión |
-| 121 | `fase_grupo` | `cat` (`pre_construccion_aux`, `inception_central`, `construccion`) | 29/29 | F4+F5: clasificación por naturaleza de etapa |
-| 122 | `etapa` | `cat` (etapa de la compuerta) | 29/29 | F4: etapa auditada en el evento |
-| 123 | `unidad` | `cat` (`global`, `u1-*`, `u2-*`, `u3-*`, `u13-*`) | 29/29 | F4: unidad o alcance global de la compuerta |
-| 124 | `tipo_decision` | `cat` (`aprobada_humana`, `aprobada_autonoma`, `request_changes`, `reopen_redo`, `reopen_jump`) | 29/29 | F4: separa 4 `Autonomous: true` y 3 reaperturas de decisiones humanas |
+| 113 | `compuerta_idx` | `str` (`G01..G29`) | 29/29 | F4: índice cronológico de `GATE_APPROVED` (18) y `GATE_REJECTED` (11) |
+| 114 | `episodio` | `cat` (`U1_U2`, `cambio_OTLP`, `resto`) | 29/29 | F4+F5: episodio de la decisión |
+| 115 | `fase_grupo` | `cat` (`pre_construccion_aux`, `inception_central`, `construccion`) | 29/29 | F4+F5: clasificación por naturaleza de etapa |
+| 116 | `etapa` | `cat` (etapa de la compuerta) | 29/29 | F4: etapa auditada en el evento |
+| 117 | `unidad` | `cat` (`global`, `u1-*`, `u2-*`, `u3-*`, `u13-*`) | 29/29 | F4: unidad o alcance global de la compuerta |
+| 118 | `tipo_decision` | `cat` (`aprobada_humana`, `aprobada_autonoma`, `request_changes`, `reopen_redo`, `reopen_jump`) | 29/29 | F4: separa 4 `Autonomous: true` y 3 reaperturas de decisiones humanas |
 
 ## `checkpoints-verificacion.tsv` (23 filas)
 
 | # | Campo | Tipo / unidad | Cobertura | Origen |
 |---:|---|---|---|---|
-| 125 | `checkpoint_idx` | `str` (`CP01..CP23`) | 23/23 | F4+F5: índice cronológico de `CHECKPOINT_VERIFICATION_RECORDED` |
-| 126 | `unidad` | `cat` (`u1-s0-esqueleto`, `u2-s0-fundacion`, `u13-s0-otlp`) | 23/23 (16 U1, 3 U2, 4 U13; 0 U3) | F4+F5: unidad verificada |
-| 127 | `exit_code` | `int` (0, 1, 2) | 23/23 (9 ceros, 2 unos, 12 doses) | F4+F5: código de salida del comando autorizado de pruebas |
-| 128 | `evidence_unchanged` | `cat` (`si`, `no`, `no_capturado_json`) | 18/23 en JSON F5 + `CP22` comprobado en F1/F4 (4 na sobrescritos en F5) | F5 (JSON instantáneas) + F1/F4 (`CP22`: `exit=0`, `verified=false` y mutación concurrente probada) |
-| 129 | `verified` | `bool` (`si`/`no`) | 23/23 | F4+F5: veredicto final determinista del motor (`verified=true/false`) |
-| 130 | `causa_invalidez` | `cat` (`verificado`, `fallo_comando`, `mutacion_concurrente`) | 23/23 | F4+F5: clasificación causal de cada rechazo (`CP22`: mutación concurrente) |
+| 119 | `checkpoint_idx` | `str` (`CP01..CP23`) | 23/23 | F4+F5: índice cronológico de `CHECKPOINT_VERIFICATION_RECORDED` |
+| 120 | `unidad` | `cat` (`u1-s0-esqueleto`, `u2-s0-fundacion`, `u13-s0-otlp`) | 23/23 (16 U1, 3 U2, 4 U13; 0 U3) | F4+F5: unidad verificada |
+| 121 | `exit_code` | `int` (0, 1, 2) | 23/23 (9 ceros, 2 unos, 12 doses) | F4+F5: código de salida del comando autorizado de pruebas |
+| 122 | `evidence_unchanged` | `cat` (`si`, `no`, `no_capturado_json`) | 18/23 en JSON F5 + `CP22` comprobado en F1/F4 (4 na sobrescritos en F5) | F5 (JSON instantáneas) + F1/F4 (`CP22`: `exit=0`, `verified=false` y mutación concurrente probada) |
+| 123 | `verified` | `bool` (`si`/`no`) | 23/23 | F4+F5: veredicto final determinista del motor (`verified=true/false`) |
+| 124 | `causa_invalidez` | `cat` (`verificado`, `fallo_comando`, `mutacion_concurrente`) | 23/23 | F4+F5: clasificación causal de cada rechazo (`CP22`: mutación concurrente) |
