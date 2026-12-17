@@ -1,4 +1,4 @@
-reanudacion_idx	episodio	sesion_idx	ordinal_inicio	etapa_previa	unidad_previa	categoria_tabla_5_1	situacion_esperada
+reanudacion_idx	episodio	sesion_idx	ordinal_inicio	etapa_previa	unidad_previa	categoria_reanudacion	situacion_esperada
 R01	U1_U2	S03	27	functional-design	sin_unidad_asignada	etapa_y_unidad_esperadas	si
 R02	U1_U2	S04	32	code-generation	u1-s0-esqueleto	etapa_y_unidad_esperadas	si
 R03	U1_U2	S05	43	code-generation	u1-s0-esqueleto	sin_respuesta	no

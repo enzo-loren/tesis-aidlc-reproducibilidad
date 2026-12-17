@@ -1,39 +1,39 @@
 {
-  "version": "2.2.0",
-  "descripcion": "Huellas SHA-256 y conteo de filas de las 14 tablas sanitizadas (124 campos) del estudio de caso AI-DLC v2.11.2 / Kiro CLI 2.35.1",
+  "version": "2.3.0",
+  "descripcion": "Huellas SHA-256 y conteo de filas de las 14 tablas sanitizadas (130 campos) del estudio de caso AI-DLC v2.11.2 / Kiro CLI 2.35.1",
   "archivos": {
     "checkpoints-verificacion.tsv": {
       "sha256": "dbc402ed7440df38031c3708ad80533f56c10d3e42eb17851a100d7235f4e6e2",
       "bytes": 1092,
       "filas": 23
     },
-    "compuertas-m1.tsv": {
+    "compuertas.tsv": {
       "sha256": "123568f4717e26e5eed7c70aa193fdb5da15c7e7e104ccdaf84bde183161ed52",
       "bytes": 2142,
       "filas": 29
     },
-    "contexto-m9-lecturas-5min.tsv": {
+    "contexto-lecturas-5min.tsv": {
       "sha256": "484082ba344813cf7f7f2e7f286a3d2545d5abecc8e8db4eb6facc505abca221",
       "bytes": 249,
       "filas": 4
     },
-    "contexto-m9-sesiones.tsv": {
+    "contexto-sesiones.tsv": {
       "sha256": "bdc34ef4d7067d61832dfde083601b1ea79d0e13ffe96bb8c1f1aa09e1fa3f85",
       "bytes": 1921,
       "filas": 29
     },
-    "continuidad-m6-cierres.tsv": {
+    "continuidad-cierres.tsv": {
       "sha256": "78f9c53bb9cd38d853a5b9401fe97b32e91844f335d3da04d3fe3b3745e47369",
       "bytes": 4930,
       "filas": 111
     },
-    "continuidad-m6-reanudaciones.tsv": {
-      "sha256": "9f3ed1b7cafe2692151661ce1dac44efb94fce27c3f64d54322f1a3c97f3551c",
-      "bytes": 1125,
+    "continuidad-reanudaciones.tsv": {
+      "sha256": "1b9a914516598a42ca3138e406d7c120cfe87716997bcd57ea970b33367bc2c4",
+      "bytes": 1127,
       "filas": 13
     },
     "controles-auditoria.tsv": {
-      "sha256": "a9a5831922e94cd60407b6481e344190929d0520bf3ba74e46dea2c0e2c44518",
+      "sha256": "00e3b326a0c1c4a5428a80941db3f0f22fea8760dc1530b552fd9385dbf5e51e",
       "bytes": 2522,
       "filas": 18
     },
@@ -43,21 +43,21 @@
       "filas": 11
     },
     "ejecuciones.tsv": {
-      "sha256": "83d25a905fa1fbd8afe65cbbbf1325436a5701193762f18fc07a4f4c519c0a01",
-      "bytes": 19698,
+      "sha256": "971f3ab7a412fce998b8cac9c6c4c6cc37485d8d6348547261022160277a427f",
+      "bytes": 29578,
       "filas": 203
-    },
-    "fidelidad-m3.tsv": {
-      "sha256": "b3831aeb6378b3518eb1c9922b3ea11f95f64aee20afa90be7d35a9bee9f460c",
-      "bytes": 6331,
-      "filas": 58
     },
     "guardas-regimen.tsv": {
       "sha256": "f12f54fb4a8b64166df9e55e008ceb849cdff005f71e3917f7dc297b00ad5907",
       "bytes": 338,
       "filas": 6
     },
-    "revisiones-m4.tsv": {
+    "revisiones-motivos.tsv": {
+      "sha256": "3e6845ad34a2bfb7e1d088771cc77f93a4c3d374f2c0828a71135bb105b467a2",
+      "bytes": 8805,
+      "filas": 50
+    },
+    "revisiones.tsv": {
       "sha256": "6153cc5e3d15cb3f8e279720935d57c03fe1aa6dc929507f2b8e6b872316d081",
       "bytes": 4125,
       "filas": 44
@@ -68,8 +68,8 @@
       "filas": 14
     },
     "subagentes.tsv": {
-      "sha256": "3ed42621619b56fd0ce6e6adc1ea386e0a7248d651841988b77ae973b76b4954",
-      "bytes": 14110,
+      "sha256": "8f8322020cc9b98cc9a538e8c6f65b9c7ef63424b3a12704193106509c32222a",
+      "bytes": 14115,
       "filas": 117
     }
   }

@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <style>
-  @page { size: 1080px 350px; margin: 0; }
+  @page { size: 1080px 355px; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 1080px; height: 350px; background: #FFFFFF;
+    width: 1080px; height: 355px; background: #FFFFFF;
     font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
     -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden;
   }
-  .wrap { width: 1080px; height: 350px; padding: 8px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .wrap { width: 1080px; height: 355px; padding: 8px 10px; display: flex; flex-direction: column; gap: 10px; }
   .grid { display: grid; grid-template-columns: 185px 1fr 1fr 1fr; gap: 9px 10px; align-items: stretch; }
   .corner { display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #475569; }
   .colhdr {
@@ -22,7 +22,7 @@
     background: #F8FAFC; border-left: 3.5px solid #0F172A; padding: 10px 12px;
     display: flex; flex-direction: column; justify-content: center;
   }
-  .rowhdr .t { font-family: "Source Code Pro", monospace; font-size: 13px; font-weight: 700; color: #0F172A; }
+  .rowhdr .t { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; font-weight: 700; color: #0F172A; }
   .rowhdr .s { font-size: 10.5px; color: #475569; margin-top: 2px; }
   .cell {
     border: 1px solid #CBD5E1; background: #FFFFFF; padding: 9px 12px;
@@ -42,7 +42,7 @@
     padding: 8px 12px; font-size: 10.6px; color: #991B1B; line-height: 1.35;
   }
   .alert b { color: #7F1D1D; }
-  .mono { font-family: "Source Code Pro", monospace; font-size: 10.2px; }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.2px; }
 </style>
 </head>
 <body>
@@ -53,7 +53,7 @@
     <div class="colhdr"><div class="t">advisory (consultivo)</div><div class="s">Observaciones · todo el Intent</div></div>
     <div class="colhdr"><div class="t">adversarial (crítico)</div><div class="s">Ciclos de corrección · todo el Intent</div></div>
 
-    <div class="rowhdr"><div class="t">strict</div><div class="s">Plan + review-freeze</div></div>
+    <div class="rowhdr"><div class="t">strict</div><div class="s">4 guardas activas</div></div>
     <div class="cell">
       <div class="h">Flujo estricto manual</div>
       <div class="p">Bloqueos activos; calidad manual.</div>
@@ -69,7 +69,7 @@
       <div class="p">Máximo rigor y ciclos de corrección.</div>
     </div>
 
-    <div class="rowhdr"><div class="t">relaxed</div><div class="s">Cede plan y freeze</div></div>
+    <div class="rowhdr"><div class="t">relaxed</div><div class="s">Cede reaprobación y freeze</div></div>
     <div class="cell emph">
       <div class="tag">Recomendado · Ajuste iterativo</div>
       <div class="h">Requisitos en ajuste</div>
@@ -102,7 +102,7 @@
 
   <div class="alert-row">
     <div class="alert">
-      <b>Alerta · Alcance global del Intent:</b> activar o reactivar revisores a mitad del proyecto puede reevaluar unidades ya cerradas (incluso en <span class="mono">relaxed</span>). En el piloto técnico, los revisores costaron el <b>23,3 % del gasto total</b>.
+      <b>Alerta · Alcance global del Intent:</b> activar o reactivar revisores a mitad del proyecto puede reevaluar unidades ya cerradas (incluso en <span class="mono">relaxed</span>). En el piloto técnico, la revisión especializada sumó <b>22,1 % del gasto total</b> (y <b>25,7 %</b> en turnos con solo revisores).
     </div>
   </div>
 </div>

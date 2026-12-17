@@ -3,12 +3,14 @@
 
 Valida:
 1. Integridad criptográfica (SHA-256 y número de filas) de las 14 tablas en datos/ contra
-   datos/MANIFIESTO-SHA256.json (124 campos individuales).
-2. Recálculo completo de todas las métricas (M1-M9), tablas del informe (4.1, 4.2 y A.1-A.8),
-   guardas por régimen cronológico, compuertas M1, comprobaciones de checkpoints,
-   desglose por episodio y rol de los 117 subagentes, 14 denegaciones, 4.057 llamadas API en
-   kiro.log, 1 auto-compactación al 80,17 %, 11 ejecuciones sin crédito y prueba de
-   sensibilidad de las 42 ejecuciones auxiliares.
+   datos/MANIFIESTO-SHA256.json (130 campos individuales).
+2. Recálculo completo de todas las métricas (M1-M8), tablas del informe (4.1, 4.2 y A.1-A.8),
+   desglose de M6 por nivel (Intent vs. unidad) y naturaleza (construcción, revisión/QA,
+   especificación/diseño, orquestación y auxiliar), catálogo de motivos de las 50
+   invocaciones de subagentes revisores (revisiones-motivos.tsv), guardas por régimen cronológico,
+   compuertas M1, comprobaciones de checkpoints, desglose por episodio y rol de los 117 subagentes,
+   14 denegaciones, 4.057 peticiones al modelo en kiro.log, 1 auto-compactación al 80,17 %, 11 ejecuciones
+   sin crédito y prueba de sensibilidad de las 42 ejecuciones auxiliares.
 3. Escritura de resultados/resumen_verificado.json con todos los agregados verificados.
 
 Usa únicamente la biblioteca estándar de Python 3. Termina con código 0 solo si todas las
@@ -133,15 +135,83 @@ def verificar_ejecuciones_y_recursos(
     assert r1(suma_cr(impl) / suma_cr(otlp) * 100) == 62.5
     assert r1(suma_h(impl) / suma_h(otlp) * 100) == 88.6
 
-    # Finalidad global M7
-    prod = [r for r in ejecuciones if r["finalidad_m7"] == "construccion_pruebas"]
-    proc = [r for r in ejecuciones if r["finalidad_m7"] == "gestion_proceso"]
-    aux = [r for r in ejecuciones if r["finalidad_m7"] == "auxiliar_sin_herramientas"]
-    assert (len(prod), len(proc), len(aux)) == (39, 122, 42)
-    assert r1(suma_cr(prod) / tot_cr * 100) == 61.5
-    assert r1(suma_cr(proc) / tot_cr * 100) == 37.7
+    # Finalidad global M6 (agregada: construcción vs. actividades fuera de construcción vs. auxiliar)
+    prod = [r for r in ejecuciones if r["finalidad"] == "construccion_pruebas"]
+    proc = [r for r in ejecuciones if r["finalidad"] == "gestion_proceso"]
+    aux = [r for r in ejecuciones if r["finalidad"] == "auxiliar_sin_herramientas"]
+    assert (len(prod), len(proc), len(aux)) == (36, 125, 42)
+    assert r1(suma_cr(prod) / tot_cr * 100) == 60.4
+    assert r1(suma_cr(proc) / tot_cr * 100) == 38.8
     assert r1(suma_cr(aux) / tot_cr * 100) == 0.8
+    assert r2(suma_cr(prod)) == 4276.43
+    assert r2(suma_cr(proc)) == 2746.46
     assert r2(suma_cr(aux)) == 57.12
+
+    # Desglose de M6 por naturaleza (5 categorías) y nivel (Intent vs. Unidad vs. Transversal)
+    nat_esperado = {
+        "construccion_pruebas": (36, 4276.43, 60.4, 36.91),
+        "revision_qa": (32, 1564.73, 22.1, 5.97),
+        "especificacion_diseno": (37, 705.63, 10.0, 1.90),
+        "orquestacion_motor": (56, 476.11, 6.7, 2.09),
+        "auxiliar_sin_herramientas": (42, 57.12, 0.8, 0.27),
+    }
+    naturaleza_global = {}
+    for nat, (n_esp, cr_esp, pct_esp, h_esp) in nat_esperado.items():
+        filas_nat = [r for r in ejecuciones if r["naturaleza"] == nat]
+        assert len(filas_nat) == n_esp, f"naturaleza {nat}: esperado {n_esp}, actual {len(filas_nat)}"
+        assert r2(suma_cr(filas_nat)) == cr_esp, f"naturaleza {nat} cr: esperado {cr_esp}, actual {r2(suma_cr(filas_nat))}"
+        assert r1(suma_cr(filas_nat) / tot_cr * 100) == pct_esp
+        assert r2(suma_h(filas_nat)) == h_esp
+        naturaleza_global[nat] = {
+            "n": len(filas_nat),
+            "creditos": cr_esp,
+            "pct": pct_esp,
+            "horas": h_esp,
+        }
+
+    niv_esperado = {
+        "intent": (45, 980.96, 13.9, 2.95),
+        "unidad": (152, 6079.41, 85.9, 44.10),
+        "transversal": (6, 19.64, 0.3, 0.09),
+    }
+    nivel_global = {}
+    for niv, (n_esp, cr_esp, pct_esp, h_esp) in niv_esperado.items():
+        filas_niv = [r for r in ejecuciones if r["nivel_alcance"] == niv]
+        assert len(filas_niv) == n_esp
+        assert r2(suma_cr(filas_niv)) == cr_esp
+        assert r1(suma_cr(filas_niv) / tot_cr * 100) == pct_esp
+        assert r2(suma_h(filas_niv)) == h_esp
+        por_nat_niv = {}
+        for nat in nat_esperado:
+            fn = [r for r in filas_niv if r["naturaleza"] == nat]
+            por_nat_niv[nat] = {
+                "n": len(fn),
+                "creditos": r2(suma_cr(fn)),
+                "pct": r1(suma_cr(fn) / suma_cr(filas_niv) * 100),
+            }
+        nivel_global[niv] = {
+            "n": len(filas_niv),
+            "creditos": cr_esp,
+            "pct_total": pct_esp,
+            "horas": h_esp,
+            "por_naturaleza": por_nat_niv,
+        }
+
+    # Sub-bloques de alcance clave (Intent inicial vs. Revalidacion global OTLP vs. Friccion U1/U2 vs. U13)
+    intent_ini = [r for r in ejecuciones if r["bloque_alcance"] == "intent_inception_inicial"]
+    intent_otlp = [r for r in ejecuciones if r["bloque_alcance"] == "intent_revalidacion_otlp"]
+    otlp_fric = [r for r in ejecuciones if r["bloque_alcance"] == "unidad_friccion_u1_u2_prep_u13"]
+    u12_con_intent = intent_ini + u12
+    assert (len(intent_ini), r2(suma_cr(intent_ini)), r2(suma_h(intent_ini))) == (26, 585.90, 1.88)
+    assert (len(intent_otlp), r2(suma_cr(intent_otlp)), r2(suma_h(intent_otlp))) == (19, 395.06, 1.07)
+    assert (len(otlp_fric), r2(suma_cr(otlp_fric)), r2(suma_h(otlp_fric))) == (40, 262.57, 1.57)
+    assert (len(u12_con_intent), r2(suma_cr(u12_con_intent)), r2(suma_h(u12_con_intent))) == (91, 4606.35, 21.03)
+    assert r2(suma_cr([r for r in u12_con_intent if r["naturaleza"] == "orquestacion_motor"])) == 195.58
+    assert r1(suma_cr([r for r in u12_con_intent if r["naturaleza"] == "orquestacion_motor"]) / suma_cr(u12_con_intent) * 100) == 4.2
+    assert r2(suma_cr([r for r in otlp if r["naturaleza"] == "orquestacion_motor"])) == 255.67
+    assert r1(suma_cr([r for r in otlp if r["naturaleza"] == "orquestacion_motor"]) / suma_cr(otlp) * 100) == 14.0
+    assert r2(suma_cr([r for r in otlp_fric if r["naturaleza"] == "orquestacion_motor"])) == 197.16
+    assert r1(suma_cr([r for r in otlp_fric if r["naturaleza"] == "orquestacion_motor"]) / suma_cr(otlp_fric) * 100) == 75.1
 
     # Desglose exacto de las 42 auxiliares
     por_sub = defaultdict(list)
@@ -176,30 +246,30 @@ def verificar_ejecuciones_y_recursos(
     assert r2(suma_cr(u12_can)) == 1.88
     assert r2(suma_cr(u12_norm)) == 2736.03
 
-    u12_proc_cr = suma_cr([r for r in u12 if r["finalidad_m7"] == "gestion_proceso"])
-    u12_norm_proc_cr = suma_cr([r for r in u12_norm if r["finalidad_m7"] == "gestion_proceso"])
-    otlp_proc_cr = suma_cr([r for r in otlp if r["finalidad_m7"] == "gestion_proceso"])
-    resto_proc_cr = suma_cr([r for r in resto if r["finalidad_m7"] == "gestion_proceso"])
+    u12_proc_cr = suma_cr([r for r in u12 if r["finalidad"] == "gestion_proceso"])
+    u12_norm_proc_cr = suma_cr([r for r in u12_norm if r["finalidad"] == "gestion_proceso"])
+    otlp_proc_cr = suma_cr([r for r in otlp if r["finalidad"] == "gestion_proceso"])
+    resto_proc_cr = suma_cr([r for r in resto if r["finalidad"] == "gestion_proceso"])
     assert r2(u12_proc_cr) == 933.96
     assert r2(u12_norm_proc_cr) == 932.81
     assert r1(u12_proc_cr / suma_cr(u12) * 100) == 23.2
     assert r1(u12_norm_proc_cr / suma_cr(u12_norm) * 100) == 34.1
     assert r2(otlp_proc_cr) == 798.16
     assert r1(otlp_proc_cr / suma_cr(otlp) * 100) == 43.8
-    assert r1(resto_proc_cr / suma_cr(resto) * 100) == 75.7
+    assert r1(resto_proc_cr / suma_cr(resto) * 100) == 81.9
 
     # Densidad de créditos por hora-reloj en turnos facturados (estado_creditos == registrado)
     prod_reg = [r for r in prod if r["estado_creditos"] == "registrado"]
     proc_reg = [r for r in proc if r["estado_creditos"] == "registrado"]
     aux_reg = [r for r in aux if r["estado_creditos"] == "registrado"]
-    otlp_prod_reg = [r for r in otlp if r["finalidad_m7"] == "construccion_pruebas" and r["estado_creditos"] == "registrado"]
+    otlp_prod_reg = [r for r in otlp if r["finalidad"] == "construccion_pruebas" and r["estado_creditos"] == "registrado"]
     dens_prod = r2(suma_cr(prod_reg) / suma_h(prod_reg))
     dens_proc = r2(suma_cr(proc_reg) / suma_h(proc_reg))
     dens_aux = r2(suma_cr(aux_reg) / suma_h(aux_reg))
     dens_otlp_prod = r2(suma_cr(otlp_prod_reg) / suma_h(otlp_prod_reg))
     ratio_dens_proc_prod = r2((suma_cr(proc_reg) / suma_h(proc_reg)) / (suma_cr(prod_reg) / suma_h(prod_reg)))
     assert len(otlp_prod_reg) == 12
-    assert (dens_proc, dens_prod, ratio_dens_proc_prod) == (273.98, 117.26, 2.34)
+    assert (dens_proc, dens_prod, ratio_dens_proc_prod) == (275.72, 115.86, 2.38)
     assert (dens_otlp_prod, dens_aux) == (48.57, 231.42)
 
     # Tiempo del conductor fuera de ventanas de subagentes (68 turnos delegados, 0/68 solapamientos)
@@ -218,8 +288,8 @@ def verificar_ejecuciones_y_recursos(
     assert (r2(el_del_s / Decimal("3600")), fuera_vent_h, fuera_vent_pct, fuera_vent_med_pct) == (42.90, 10.45, 24.3, 50.1)
 
     # Prueba de sensibilidad de las 42 ejecuciones auxiliares (cota máxima si 100% fueran proceso)
-    u12_norm_aux_cr = suma_cr([r for r in u12_norm if r["finalidad_m7"] == "auxiliar_sin_herramientas"])
-    otlp_aux_cr = suma_cr([r for r in otlp if r["finalidad_m7"] == "auxiliar_sin_herramientas"])
+    u12_norm_aux_cr = suma_cr([r for r in u12_norm if r["finalidad"] == "auxiliar_sin_herramientas"])
+    otlp_aux_cr = suma_cr([r for r in otlp if r["finalidad"] == "auxiliar_sin_herramientas"])
     sens_global_pp = r1(suma_cr(aux) / tot_cr * 100)
     sens_u12_norm_pp = r1(u12_norm_aux_cr / suma_cr(u12_norm) * 100)
     sens_otlp_pp = r1(otlp_aux_cr / suma_cr(otlp) * 100)
@@ -260,8 +330,8 @@ def verificar_ejecuciones_y_recursos(
     herramientas_padre = sum(int(r["n_herramientas_conductor"]) for r in ejecuciones)
     assert herramientas_padre == 3597
 
-    api_conductor_u12 = sum(int(r["llamadas_api_conductor"]) for r in u12)
-    api_conductor_otlp = sum(int(r["llamadas_api_conductor"]) for r in otlp)
+    api_conductor_u12 = sum(int(r["peticiones_modelo_conductor"]) for r in u12)
+    api_conductor_otlp = sum(int(r["peticiones_modelo_conductor"]) for r in otlp)
     assert api_conductor_u12 == 778
     assert api_conductor_otlp == 715
 
@@ -281,10 +351,18 @@ def verificar_ejecuciones_y_recursos(
             "cambio_OTLP_retorno_u3": {"ejecuciones": len(ret), "creditos": r2(suma_cr(ret)), "horas": r2(suma_h(ret))},
             "resto": {"ejecuciones": len(resto), "creditos": r2(suma_cr(resto)), "horas": r2(suma_h(resto))},
         },
-        "finalidad_m7_global": {
+        "finalidad_global": {
             "construccion_pruebas": {"n": len(prod), "creditos": r2(suma_cr(prod)), "pct": r1(suma_cr(prod) / tot_cr * 100)},
             "gestion_proceso": {"n": len(proc), "creditos": r2(suma_cr(proc)), "pct": r1(suma_cr(proc) / tot_cr * 100)},
             "auxiliar_sin_herramientas": {"n": len(aux), "creditos": r2(suma_cr(aux)), "pct": r1(suma_cr(aux) / tot_cr * 100)},
+        },
+        "naturaleza_global": naturaleza_global,
+        "nivel_alcance_global": nivel_global,
+        "bloques_alcance_clave": {
+            "intent_inception_inicial": {"n": len(intent_ini), "creditos": r2(suma_cr(intent_ini)), "horas": r2(suma_h(intent_ini))},
+            "intent_revalidacion_otlp": {"n": len(intent_otlp), "creditos": r2(suma_cr(intent_otlp)), "horas": r2(suma_h(intent_otlp))},
+            "unidad_friccion_u1_u2_prep_u13": {"n": len(otlp_fric), "creditos": r2(suma_cr(otlp_fric)), "horas": r2(suma_h(otlp_fric))},
+            "entrega_inicial_con_intent": {"n": len(u12_con_intent), "creditos": r2(suma_cr(u12_con_intent)), "horas": r2(suma_h(u12_con_intent))},
         },
         "desglose_42_auxiliares": {
             "consulta_deliberacion": {"n": len(por_sub["consulta_deliberacion"]), "creditos": r2(cr_cons)},
@@ -340,7 +418,7 @@ def verificar_ejecuciones_y_recursos(
             "pct_total": r1(suma_cr(solo_rev) / tot_cr * 100),
         },
         "herramientas_conductor": herramientas_padre,
-        "llamadas_api_conductor_focal": {"U1_U2": api_conductor_u12, "cambio_OTLP": api_conductor_otlp},
+        "peticiones_modelo_conductor_focal": {"U1_U2": api_conductor_u12, "cambio_OTLP": api_conductor_otlp},
     }
 
 
@@ -411,17 +489,17 @@ def verificar_subagentes(
         h_por_coh[r["cohorte"]] += int(r["herramientas_total"])
     assert h_por_coh == Counter({"U1_U2": 3857, "cambio_OTLP": 2685, "resto": 799})
 
-    con_log = [r for r in subagentes if r["llamadas_api_kiro_log"] != "na"]
+    con_log = [r for r in subagentes if r["peticiones_modelo_kiro_log"] != "na"]
     assert len(con_log) == 103
-    api_tot = sum(int(r["llamadas_api_kiro_log"]) for r in con_log)
+    api_tot = sum(int(r["peticiones_modelo_kiro_log"]) for r in con_log)
     assert api_tot == 4057
     api_por_coh = Counter()
     for r in con_log:
-        api_por_coh[r["cohorte"]] += int(r["llamadas_api_kiro_log"])
+        api_por_coh[r["cohorte"]] += int(r["peticiones_modelo_kiro_log"])
     assert api_por_coh == Counter({"U1_U2": 2011, "cambio_OTLP": 1815, "resto": 231})
 
-    api_u12_cond = sum(int(r["llamadas_api_conductor"]) for r in ejecuciones if r["cohorte"] == "U1_U2")
-    api_otlp_cond = sum(int(r["llamadas_api_conductor"]) for r in ejecuciones if r["cohorte"] == "cambio_OTLP")
+    api_u12_cond = sum(int(r["peticiones_modelo_conductor"]) for r in ejecuciones if r["cohorte"] == "U1_U2")
+    api_otlp_cond = sum(int(r["peticiones_modelo_conductor"]) for r in ejecuciones if r["cohorte"] == "cambio_OTLP")
     pct_api_sub_u12 = r1(Decimal(api_por_coh["U1_U2"]) / Decimal(api_por_coh["U1_U2"] + api_u12_cond) * 100)
     pct_api_sub_otlp = r1(Decimal(api_por_coh["cambio_OTLP"]) / Decimal(api_por_coh["cambio_OTLP"] + api_otlp_cond) * 100)
     assert pct_api_sub_u12 == 72.1
@@ -431,7 +509,7 @@ def verificar_subagentes(
     assert int(median(payloads)) == 532603
     assert max(payloads) == 2244959
 
-    api_por_sub = [int(r["llamadas_api_kiro_log"]) for r in con_log]
+    api_por_sub = [int(r["peticiones_modelo_kiro_log"]) for r in con_log]
     assert int(median(api_por_sub)) == 26
     assert min(api_por_sub) == 1 and max(api_por_sub) == 292
 
@@ -471,7 +549,7 @@ def verificar_subagentes(
         assert len(filas_rol) == n_esp
         assert Counter(r["modelo_real"] for r in filas_rol) == Counter(mod_esp)
         assert sum(int(r["herramientas_total"]) for r in filas_rol) == herr_esp
-        assert sum(int(r["llamadas_api_kiro_log"]) for r in filas_rol if r["llamadas_api_kiro_log"] != "na") == api_esp
+        assert sum(int(r["peticiones_modelo_kiro_log"]) for r in filas_rol if r["peticiones_modelo_kiro_log"] != "na") == api_esp
         vs = [Decimal(r["ventana_s"]) for r in filas_rol]
         vh = r2(sum(vs) / Decimal("3600"))
         vm = r2(Decimal(str(median([float(x) for x in vs]))) / Decimal("60"))
@@ -480,7 +558,7 @@ def verificar_subagentes(
             "subagentes": n_esp,
             "modelos": dict(mod_esp),
             "herramientas": herr_esp,
-            "llamadas_api": api_esp,
+            "peticiones_modelo": api_esp,
             "ventana_h": vh,
             "mediana_min": vm,
         }
@@ -525,10 +603,10 @@ def verificar_subagentes(
             "pct_revisores_aidlc_engine": r1(Decimal(len(rev_unicos_denegados_engine)) / Decimal(44) * 100),
         },
         "kiro_log_cobertura": len(con_log),
-        "llamadas_api_total": api_tot,
-        "llamadas_api_por_subagente": {"mediana": int(median(api_por_sub)), "minimo": min(api_por_sub), "maximo": max(api_por_sub)},
-        "llamadas_api_por_cohorte": dict(api_por_coh),
-        "pct_llamadas_api_subagentes_focal": {"U1_U2": pct_api_sub_u12, "cambio_OTLP": pct_api_sub_otlp},
+        "peticiones_modelo_total": api_tot,
+        "peticiones_modelo_por_subagente": {"mediana": int(median(api_por_sub)), "minimo": min(api_por_sub), "maximo": max(api_por_sub)},
+        "peticiones_modelo_por_cohorte": dict(api_por_coh),
+        "pct_peticiones_modelo_subagentes_focal": {"U1_U2": pct_api_sub_u12, "cambio_OTLP": pct_api_sub_otlp},
         "payload_pico_chars": {"mediana": int(median(payloads)), "maximo": max(payloads)},
         "autocompactaciones_subagentes": {
             "total": len(compactaciones),
@@ -600,7 +678,7 @@ def verificar_auditoria_y_revisiones(
     assert r1(Decimal(rel_ced) / Decimal(rel_tot) * 100) == 98.2
     assert r1(Decimal(ced_tot) / Decimal(disp_tot) * 100) == 75.6
 
-    # Compuertas M1 (compuertas-m1.tsv, 29 filas)
+    # Compuertas M1 (compuertas.tsv, 29 filas)
     assert len(compuertas) == 29
     td_cnt = Counter(r["tipo_decision"] for r in compuertas)
     assert td_cnt == Counter({
@@ -695,7 +773,7 @@ def verificar_auditoria_y_revisiones(
             "tasa_invalidez_pct": tasa_invalidez_cp,
             "mutacion_concurrente_ids": cp_mut,
         },
-        "revisiones_m4": {
+        "revisiones_m3": {
             "total": len(revisiones),
             "hallazgos_total": hallazgos_tot,
             "hallazgos_activos": hallazgos_act,
@@ -718,41 +796,29 @@ def verificar_auditoria_y_revisiones(
     }
 
 
-def verificar_m3_y_m6(
-    m3: list[dict[str, str]],
+def verificar_continuidad_m5(
     reanudaciones: list[dict[str, str]],
     cierres: list[dict[str, str]],
 ) -> dict:
-    # M3
-    u12_inc = [r for r in m3 if r["episodio"] == "U1_U2" and r["incluido_m3"] == "si"]
-    otlp_inc = [r for r in m3 if r["episodio"] == "cambio_OTLP" and r["incluido_m3"] == "si"]
-    exc = [r for r in m3 if r["incluido_m3"] == "no"]
-    assert len(u12_inc) == 20
-    assert sum(1 for r in u12_inc if r["resultado_m3"] == "concordante") == 20
-    assert len(otlp_inc) == 32
-    assert sum(1 for r in otlp_inc if r["resultado_m3"] == "concordante") == 32
-    assert len(exc) == 6
-    conc_m3 = [r for r in (u12_inc + otlp_inc) if r["resultado_m3"] == "concordante"]
-    assert len(conc_m3) == 52
-    # M6 reanudaciones (Tabla 5.1)
+    # M5 reanudaciones
     assert len(reanudaciones) == 13
     r_u12 = [r for r in reanudaciones if r["episodio"] == "U1_U2"]
     r_otlp = [r for r in reanudaciones if r["episodio"] == "cambio_OTLP"]
     assert len(r_u12) == 7 and len(r_otlp) == 6
-    assert Counter(r["categoria_tabla_5_1"] for r in r_u12) == Counter({
+    assert Counter(r["categoria_reanudacion"] for r in r_u12) == Counter({
         "etapa_y_unidad_esperadas": 4,
         "sin_respuesta": 1,
         "desvio_u2_a_u3_tras_park": 1,
         "inicio_de_otra_unidad": 1,
     })
-    assert Counter(r["categoria_tabla_5_1"] for r in r_otlp) == Counter({
+    assert Counter(r["categoria_reanudacion"] for r in r_otlp) == Counter({
         "etapa_diseno_esperada": 3,
         "paso_exacto_codigo": 2,
         "desvio_u13_a_u9_redirigido_u3": 1,
     })
     assert sum(1 for r in reanudaciones if r["situacion_esperada"] == "si") == 9
 
-    # M6 cierres (Tabla 5.2)
+    # M5 cierres
     c_u12 = [r for r in cierres if r["episodio"] == "U1_U2"]
     c_otlp = [r for r in cierres if r["episodio"] == "cambio_OTLP"]
     assert len(c_u12) == 47 and len(c_otlp) == 64
@@ -768,28 +834,20 @@ def verificar_m3_y_m6(
     assert r1(Decimal(16) / Decimal(64) * 100) == 25.0
 
     return {
-        "fidelidad_m3": {
-            "U1_U2_humanos": 20,
-            "U1_U2_concordantes": 20,
-            "cambio_OTLP_humanos": 32,
-            "cambio_OTLP_concordantes": 32,
-            "concordantes_total": len(conc_m3),
-            "excluidos_automaticos": len(exc),
-        },
-        "continuidad_m6_tabla_5_1": {
+        "continuidad_m5_reanudaciones": {
             "total": len(reanudaciones),
             "situados_correctamente": 9,
-            "U1_U2": dict(Counter(r["categoria_tabla_5_1"] for r in r_u12)),
-            "cambio_OTLP": dict(Counter(r["categoria_tabla_5_1"] for r in r_otlp)),
+            "U1_U2": dict(Counter(r["categoria_reanudacion"] for r in r_u12)),
+            "cambio_OTLP": dict(Counter(r["categoria_reanudacion"] for r in r_otlp)),
         },
-        "continuidad_m6_tabla_5_2": {
+        "continuidad_m5_cierres": {
             "U1_U2": dict(cnt_u12, total=47, pct_avance_directo=83.0),
             "cambio_OTLP": dict(cnt_otlp, total=64, pct_avance_directo=60.9),
         },
     }
 
 
-def verificar_contexto_m9(
+def verificar_contexto_m8(
     sesiones: list[dict[str, str]],
     lecturas_cat: list[dict[str, str]],
 ) -> dict:
@@ -872,6 +930,71 @@ def verificar_contexto_m9(
     }
 
 
+def verificar_revisiones_motivos(
+    rev_motivos: list[dict[str, str]],
+    subagentes: list[dict[str, str]],
+    revisiones: list[dict[str, str]],
+    ejecuciones: list[dict[str, str]],
+) -> dict:
+    assert len(rev_motivos) == 50
+    sub_rev_ids = {s["sub_idx"] for s in subagentes if s["rol"] in ("reviewer", "product")}
+    assert {r["sub_idx"] for r in rev_motivos} == sub_rev_ids
+    rev_ids = [r["revision_idx"] for r in rev_motivos if r["revision_idx"] != "na"]
+    assert len(rev_ids) == 44 and set(rev_ids) == {r["revision_idx"] for r in revisiones}
+
+    por_motivo = Counter(r["motivo_invocacion"] for r in rev_motivos)
+    assert por_motivo == {
+        "primera_pasada_normal": 19,
+        "re_revision_hallazgos_o_cambios": 11,
+        "revalidacion_global_otlp": 4,
+        "burocratica_ripple_o_reactivacion": 11,
+        "reintento_error_tecnico": 5,
+    }
+    por_nivel = Counter(r["nivel_alcance"] for r in rev_motivos)
+    assert por_nivel == {"intent": 19, "unidad": 31}
+
+    ejec_por_ord = {int(e["ordinal"]): e for e in ejecuciones}
+    # Créditos en turnos sin dev, asignando cada turno único sin doble conteo
+    turnos_sin_dev: dict[str, set[int]] = defaultdict(set)
+    for r in rev_motivos:
+        if r["turno_con_dev"] == "no":
+            # En los 4 pares donde hubo 1 reintento técnico + 1 invocación sustantiva en el mismo turno,
+            # atribuimos el turno a la categoría sustantiva (sin doble conteo)
+            if r["motivo_invocacion"] != "reintento_error_tecnico":
+                turnos_sin_dev[r["motivo_invocacion"]].add(int(r["ordinal_padre"]))
+    # ord 115 es el único turno sin dev que solo tuvo error técnico
+    turnos_sin_dev["reintento_error_tecnico"].add(115)
+
+    cr_sin_dev = {
+        m: r2(sum((Decimal(ejec_por_ord[o]["creditos"]) for o in ords if ejec_por_ord[o]["estado_creditos"] == "registrado"), Decimal("0")))
+        for m, ords in turnos_sin_dev.items()
+    }
+    assert cr_sin_dev == {
+        "primera_pasada_normal": 949.17,
+        "re_revision_hallazgos_o_cambios": 378.81,
+        "revalidacion_global_otlp": 162.72,
+        "burocratica_ripple_o_reactivacion": 317.78,
+        "reintento_error_tecnico": 8.63,
+    }
+    assert r2(
+        sum(
+            Decimal(ejec_por_ord[o]["creditos"])
+            for ords in turnos_sin_dev.values()
+            for o in ords
+            if ejec_por_ord[o]["estado_creditos"] == "registrado"
+        )
+    ) == 1817.12
+
+    return {
+        "total_invocaciones": len(rev_motivos),
+        "informes_completados": len(rev_ids),
+        "por_motivo": dict(por_motivo),
+        "por_nivel": dict(por_nivel),
+        "creditos_turnos_sin_dev_por_motivo": cr_sin_dev,
+        "creditos_turnos_sin_dev_total": 1817.12,
+    }
+
+
 def main() -> int:
     resumen = {}
     resumen["manifiesto"] = verificar_manifiesto()
@@ -881,34 +1004,35 @@ def main() -> int:
     denegaciones = leer_tsv("subagentes-denegaciones.tsv")
     controles = leer_tsv("controles-auditoria.tsv")
     guardas = leer_tsv("guardas-regimen.tsv")
-    compuertas = leer_tsv("compuertas-m1.tsv")
+    compuertas = leer_tsv("compuertas.tsv")
     checkpoints = leer_tsv("checkpoints-verificacion.tsv")
-    revisiones = leer_tsv("revisiones-m4.tsv")
-    m3 = leer_tsv("fidelidad-m3.tsv")
-    reanudaciones = leer_tsv("continuidad-m6-reanudaciones.tsv")
-    cierres = leer_tsv("continuidad-m6-cierres.tsv")
-    m9_ses = leer_tsv("contexto-m9-sesiones.tsv")
-    m9_lect = leer_tsv("contexto-m9-lecturas-5min.tsv")
+    revisiones = leer_tsv("revisiones.tsv")
+    rev_motivos = leer_tsv("revisiones-motivos.tsv")
+    reanudaciones = leer_tsv("continuidad-reanudaciones.tsv")
+    cierres = leer_tsv("continuidad-cierres.tsv")
+    ctx_ses = leer_tsv("contexto-sesiones.tsv")
+    ctx_lect = leer_tsv("contexto-lecturas-5min.tsv")
     sin_credito = leer_tsv("ejecuciones-sin-credito.tsv")
 
-    resumen["recursos_m7_m8"] = verificar_ejecuciones_y_recursos(ejecuciones, subagentes, sin_credito)
+    resumen["recursos_m6_m7"] = verificar_ejecuciones_y_recursos(ejecuciones, subagentes, sin_credito)
     resumen["subagentes"] = verificar_subagentes(subagentes, denegaciones, ejecuciones)
-    resumen["auditoria_m1_m2_m4"] = verificar_auditoria_y_revisiones(controles, revisiones, guardas, compuertas, checkpoints)
-    resumen["fidelidad_y_continuidad_m3_m6"] = verificar_m3_y_m6(m3, reanudaciones, cierres)
-    resumen["contexto_m9"] = verificar_contexto_m9(m9_ses, m9_lect)
+    resumen["auditoria_m1_m2_m3"] = verificar_auditoria_y_revisiones(controles, revisiones, guardas, compuertas, checkpoints)
+    resumen["revisiones_motivos"] = verificar_revisiones_motivos(rev_motivos, subagentes, revisiones, ejecuciones)
+    resumen["continuidad_m5"] = verificar_continuidad_m5(reanudaciones, cierres)
+    resumen["contexto_m8"] = verificar_contexto_m8(ctx_ses, ctx_lect)
 
     RESULTADOS.mkdir(parents=True, exist_ok=True)
     salida = RESULTADOS / "resumen_verificado.json"
     salida.write_text(json.dumps(resumen, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print("VERIFICACIÓN COMPLETA: OK")
-    print(f"  Manifiesto SHA-256: {resumen['manifiesto']['archivos_verificados']} tablas íntegras (124 campos)")
-    print(f"  Ejecuciones: {resumen['recursos_m7_m8']['total_ejecuciones']} ({resumen['recursos_m7_m8']['creditos_totales']:.2f} cr, {resumen['recursos_m7_m8']['horas_totales']:.2f} h)")
+    print(f"  Manifiesto SHA-256: {resumen['manifiesto']['archivos_verificados']} tablas íntegras (130 campos)")
+    print(f"  Ejecuciones: {resumen['recursos_m6_m7']['total_ejecuciones']} ({resumen['recursos_m6_m7']['creditos_totales']:.2f} cr, {resumen['recursos_m6_m7']['horas_totales']:.2f} h)")
     print(f"  Guardas M1: 36/36 bloqueos en guardas activas strict (0,0 % cesión), 7/13 (53,8 %) intermedio, 111/113 (98,2 %) relaxed")
     print(f"  Compuertas M1 y checkpoints M2: 8/16 (50,0 %) devoluciones Inception central vs. 0/4 code-generation; 15/23 (65,2 %) checkpoints no verificados")
-    print(f"  Subagentes: {resumen['subagentes']['total_subagentes']} (7.341 herramientas, 14 denegadas en 12 únicos, 4.057 llamadas API en 103 kiro.log, 1 auto-compactación al 80,17 %)")
-    print(f"  Fidelidad M3: {resumen['fidelidad_y_continuidad_m3_m6']['fidelidad_m3']['concordantes_total']}/52 registros asentados; continuidad M6: 39/47 (83,0 %) y 39/64 (60,9 %) con avance directo")
-    print(f"  Sensibilidad 42 auxiliares: +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['global_pp']} pp global, +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['u1_u2_cierres_normales_pp']} pp U1/U2 normales, +{resumen['recursos_m7_m8']['sensibilidad_42_auxiliares_pp']['cambio_otlp_exacta_pp']} pp OTLP")
+    print(f"  Subagentes: {resumen['subagentes']['total_subagentes']} (7.341 herramientas, 14 denegadas en 12 únicos, 4.057 peticiones al modelo en 103 kiro.log, 1 auto-compactación al 80,17 %)")
+    print("  Continuidad M5: 9/13 reanudaciones esperadas; 39/47 (83,0 %) y 39/64 (60,9 %) con avance directo")
+    print(f"  Sensibilidad 42 auxiliares: +{resumen['recursos_m6_m7']['sensibilidad_42_auxiliares_pp']['global_pp']} pp global, +{resumen['recursos_m6_m7']['sensibilidad_42_auxiliares_pp']['u1_u2_cierres_normales_pp']} pp U1/U2 normales, +{resumen['recursos_m6_m7']['sensibilidad_42_auxiliares_pp']['cambio_otlp_exacta_pp']} pp OTLP")
     print(f"  Resumen escrito en: {salida.relative_to(RAIZ)}")
     return 0
 

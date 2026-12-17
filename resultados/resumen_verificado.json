@@ -3,7 +3,7 @@
     "archivos_verificados": 14,
     "estado": "OK"
   },
-  "recursos_m7_m8": {
+  "recursos_m6_m7": {
     "total_ejecuciones": 203,
     "ejecuciones_con_credito": 192,
     "ejecuciones_sin_credito": 11,
@@ -50,21 +50,176 @@
         "horas": 4.19
       }
     },
-    "finalidad_m7_global": {
+    "finalidad_global": {
       "construccion_pruebas": {
-        "n": 39,
-        "creditos": 4353.37,
-        "pct": 61.5
+        "n": 36,
+        "creditos": 4276.43,
+        "pct": 60.4
       },
       "gestion_proceso": {
-        "n": 122,
-        "creditos": 2669.53,
-        "pct": 37.7
+        "n": 125,
+        "creditos": 2746.46,
+        "pct": 38.8
       },
       "auxiliar_sin_herramientas": {
         "n": 42,
         "creditos": 57.12,
         "pct": 0.8
+      }
+    },
+    "naturaleza_global": {
+      "construccion_pruebas": {
+        "n": 36,
+        "creditos": 4276.43,
+        "pct": 60.4,
+        "horas": 36.91
+      },
+      "revision_qa": {
+        "n": 32,
+        "creditos": 1564.73,
+        "pct": 22.1,
+        "horas": 5.97
+      },
+      "especificacion_diseno": {
+        "n": 37,
+        "creditos": 705.63,
+        "pct": 10.0,
+        "horas": 1.9
+      },
+      "orquestacion_motor": {
+        "n": 56,
+        "creditos": 476.11,
+        "pct": 6.7,
+        "horas": 2.09
+      },
+      "auxiliar_sin_herramientas": {
+        "n": 42,
+        "creditos": 57.12,
+        "pct": 0.8,
+        "horas": 0.27
+      }
+    },
+    "nivel_alcance_global": {
+      "intent": {
+        "n": 45,
+        "creditos": 980.96,
+        "pct_total": 13.9,
+        "horas": 2.95,
+        "por_naturaleza": {
+          "construccion_pruebas": {
+            "n": 0,
+            "creditos": 0.0,
+            "pct": 0.0
+          },
+          "revision_qa": {
+            "n": 17,
+            "creditos": 654.69,
+            "pct": 66.7
+          },
+          "especificacion_diseno": {
+            "n": 12,
+            "creditos": 218.91,
+            "pct": 22.3
+          },
+          "orquestacion_motor": {
+            "n": 11,
+            "creditos": 103.54,
+            "pct": 10.6
+          },
+          "auxiliar_sin_herramientas": {
+            "n": 5,
+            "creditos": 3.82,
+            "pct": 0.4
+          }
+        }
+      },
+      "unidad": {
+        "n": 152,
+        "creditos": 6079.41,
+        "pct_total": 85.9,
+        "horas": 44.1,
+        "por_naturaleza": {
+          "construccion_pruebas": {
+            "n": 36,
+            "creditos": 4276.43,
+            "pct": 70.3
+          },
+          "revision_qa": {
+            "n": 15,
+            "creditos": 910.04,
+            "pct": 15.0
+          },
+          "especificacion_diseno": {
+            "n": 25,
+            "creditos": 486.71,
+            "pct": 8.0
+          },
+          "orquestacion_motor": {
+            "n": 44,
+            "creditos": 369.51,
+            "pct": 6.1
+          },
+          "auxiliar_sin_herramientas": {
+            "n": 32,
+            "creditos": 36.71,
+            "pct": 0.6
+          }
+        }
+      },
+      "transversal": {
+        "n": 6,
+        "creditos": 19.64,
+        "pct_total": 0.3,
+        "horas": 0.09,
+        "por_naturaleza": {
+          "construccion_pruebas": {
+            "n": 0,
+            "creditos": 0.0,
+            "pct": 0.0
+          },
+          "revision_qa": {
+            "n": 0,
+            "creditos": 0.0,
+            "pct": 0.0
+          },
+          "especificacion_diseno": {
+            "n": 0,
+            "creditos": 0.0,
+            "pct": 0.0
+          },
+          "orquestacion_motor": {
+            "n": 1,
+            "creditos": 3.06,
+            "pct": 15.6
+          },
+          "auxiliar_sin_herramientas": {
+            "n": 5,
+            "creditos": 16.58,
+            "pct": 84.4
+          }
+        }
+      }
+    },
+    "bloques_alcance_clave": {
+      "intent_inception_inicial": {
+        "n": 26,
+        "creditos": 585.9,
+        "horas": 1.88
+      },
+      "intent_revalidacion_otlp": {
+        "n": 19,
+        "creditos": 395.06,
+        "horas": 1.07
+      },
+      "unidad_friccion_u1_u2_prep_u13": {
+        "n": 40,
+        "creditos": 262.57,
+        "horas": 1.57
+      },
+      "entrega_inicial_con_intent": {
+        "n": 91,
+        "creditos": 4606.35,
+        "horas": 21.03
       }
     },
     "desglose_42_auxiliares": {
@@ -92,9 +247,9 @@
       "cambio_otlp_exacta_pp": 1.042
     },
     "densidad_creditos_por_hora": {
-      "gestion_proceso_cr_h": 273.98,
-      "construccion_pruebas_cr_h": 117.26,
-      "razon_gestion_sobre_construccion": 2.34,
+      "gestion_proceso_cr_h": 275.72,
+      "construccion_pruebas_cr_h": 115.86,
+      "razon_gestion_sobre_construccion": 2.38,
       "construccion_otlp_12_turnos_cr_h": 48.57,
       "auxiliar_facturado_31_turnos_cr_h": 231.42
     },
@@ -110,7 +265,7 @@
       "u1_u2_cierres_normales": 34.1,
       "u1_u2_cierres_normales_creditos": 932.81,
       "cambio_otlp": 43.8,
-      "resto": 75.7
+      "resto": 81.9
     },
     "delegacion_focal": {
       "ejecuciones_focales": 142,
@@ -133,7 +288,7 @@
       "pct_total": 23.3
     },
     "herramientas_conductor": 3597,
-    "llamadas_api_conductor_focal": {
+    "peticiones_modelo_conductor_focal": {
       "U1_U2": 778,
       "cambio_OTLP": 715
     }
@@ -205,7 +360,7 @@
           "claude-haiku-5.5": 27
         },
         "herramientas": 5810,
-        "llamadas_api": 3327,
+        "peticiones_modelo": 3327,
         "ventana_h": 29.19,
         "mediana_min": 15.9
       },
@@ -217,7 +372,7 @@
           "claude-haiku-5.5": 1
         },
         "herramientas": 1310,
-        "llamadas_api": 691,
+        "peticiones_modelo": 691,
         "ventana_h": 2.82,
         "mediana_min": 3.68
       },
@@ -227,7 +382,7 @@
           "claude-opus-5.5": 6
         },
         "herramientas": 126,
-        "llamadas_api": 16,
+        "peticiones_modelo": 16,
         "ventana_h": 0.19,
         "mediana_min": 1.67
       },
@@ -237,7 +392,7 @@
           "claude-opus-5.5": 3
         },
         "herramientas": 71,
-        "llamadas_api": 7,
+        "peticiones_modelo": 7,
         "ventana_h": 0.14,
         "mediana_min": 1.93
       },
@@ -247,7 +402,7 @@
           "claude-haiku-5.5": 1
         },
         "herramientas": 24,
-        "llamadas_api": 16,
+        "peticiones_modelo": 16,
         "ventana_h": 0.11,
         "mediana_min": 6.58
       }
@@ -284,18 +439,18 @@
       "pct_revisores_aidlc_engine": 15.9
     },
     "kiro_log_cobertura": 103,
-    "llamadas_api_total": 4057,
-    "llamadas_api_por_subagente": {
+    "peticiones_modelo_total": 4057,
+    "peticiones_modelo_por_subagente": {
       "mediana": 26,
       "minimo": 1,
       "maximo": 292
     },
-    "llamadas_api_por_cohorte": {
+    "peticiones_modelo_por_cohorte": {
       "U1_U2": 2011,
       "resto": 231,
       "cambio_OTLP": 1815
     },
-    "pct_llamadas_api_subagentes_focal": {
+    "pct_peticiones_modelo_subagentes_focal": {
       "U1_U2": 72.1,
       "cambio_OTLP": 71.7
     },
@@ -309,7 +464,7 @@
       "pct_proyectado": 80.17
     }
   },
-  "auditoria_m1_m2_m4": {
+  "auditoria_m1_m2_m3": {
     "tabla_a4": {
       "bloqueos_plan_aprobado": 9,
       "bloqueos_review_freeze": 29,
@@ -377,7 +532,7 @@
         "CP22"
       ]
     },
-    "revisiones_m4": {
+    "revisiones_m3": {
       "total": 44,
       "hallazgos_total": 582,
       "hallazgos_activos": 454,
@@ -403,16 +558,31 @@
       "not_ready_con_4_major_activos": 4
     }
   },
-  "fidelidad_y_continuidad_m3_m6": {
-    "fidelidad_m3": {
-      "U1_U2_humanos": 20,
-      "U1_U2_concordantes": 20,
-      "cambio_OTLP_humanos": 32,
-      "cambio_OTLP_concordantes": 32,
-      "concordantes_total": 52,
-      "excluidos_automaticos": 6
+  "revisiones_motivos": {
+    "total_invocaciones": 50,
+    "informes_completados": 44,
+    "por_motivo": {
+      "primera_pasada_normal": 19,
+      "re_revision_hallazgos_o_cambios": 11,
+      "reintento_error_tecnico": 5,
+      "burocratica_ripple_o_reactivacion": 11,
+      "revalidacion_global_otlp": 4
     },
-    "continuidad_m6_tabla_5_1": {
+    "por_nivel": {
+      "intent": 19,
+      "unidad": 31
+    },
+    "creditos_turnos_sin_dev_por_motivo": {
+      "primera_pasada_normal": 949.17,
+      "re_revision_hallazgos_o_cambios": 378.81,
+      "burocratica_ripple_o_reactivacion": 317.78,
+      "revalidacion_global_otlp": 162.72,
+      "reintento_error_tecnico": 8.63
+    },
+    "creditos_turnos_sin_dev_total": 1817.12
+  },
+  "continuidad_m5": {
+    "continuidad_m5_reanudaciones": {
       "total": 13,
       "situados_correctamente": 9,
       "U1_U2": {
@@ -427,7 +597,7 @@
         "desvio_u13_a_u9_redirigido_u3": 1
       }
     },
-    "continuidad_m6_tabla_5_2": {
+    "continuidad_m5_cierres": {
       "U1_U2": {
         "avance_directo": 39,
         "consulta": 5,
@@ -448,7 +618,7 @@
       }
     }
   },
-  "contexto_m9": {
+  "contexto_m8": {
     "sesiones_activas": 29,
     "sesiones_comparables": 27,
     "parte_a_pct": {

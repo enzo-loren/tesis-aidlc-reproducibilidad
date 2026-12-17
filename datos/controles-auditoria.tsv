@@ -13,7 +13,7 @@ M2	cambios_aceptados_relaxed	CHANGE_ACCEPTED	change_accepted_total	Eventos CHANG
 M1	sensores_advisory	SENSOR_PASSED	sensores_aprobados	Disparos de sensores informativos (advisory) aprobados	260
 M1	sensores_advisory	SENSOR_FAILED	alertas_trazabilidad	Disparos de sensores informativos (advisory) con alerta de trazabilidad	8
 M1	sensores_advisory	SENSOR_FAILED	alertas_fuentes	Disparos de sensores informativos (advisory) con alerta de fuentes (claim-sources)	1
-M4	informes_revisores	REVIEW_COMPLETED	veredicto_ready	Informes de agentes revisores con veredicto READY	38
-M4	informes_revisores	REVIEW_COMPLETED	veredicto_not_ready	Informes de agentes revisores con veredicto NOT-READY	6
+M3	informes_revisores	REVIEW_COMPLETED	veredicto_ready	Informes de agentes revisores con veredicto READY	38
+M3	informes_revisores	REVIEW_COMPLETED	veredicto_not_ready	Informes de agentes revisores con veredicto NOT-READY	6
 M2	invalidaciones_otlp	STAGE_JUMPED	documentos_invalidados_sha256	Aprobaciones de documentos dependientes invalidadas por vigencia SHA-256 al retornar a requisitos (cambio OTLP)	23
-M5	reactivaciones_flujo	WORKFLOW_UNPARKED	reactivaciones_tras_pausa	Reactivaciones del flujo tras una pausa (WORKFLOW_UNPARKED)	13
+M4	reactivaciones_flujo	WORKFLOW_UNPARKED	reactivaciones_tras_pausa	Reactivaciones del flujo tras una pausa (WORKFLOW_UNPARKED)	13

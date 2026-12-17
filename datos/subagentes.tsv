@@ -1,4 +1,4 @@
-sub_idx	ordinal_padre	cohorte	rol	agente	modelo_real	effort_level	estado	ventana_s	herramientas_total	herramientas_aprobadas	herramientas_completadas	herramientas_fallidas	herramientas_denegadas	denegadas_aidlc_engine	llamadas_api_kiro_log	payload_pico_chars	autocompactacion	compactacion_pct_proyectado
+sub_idx	ordinal_padre	cohorte	rol	agente	modelo_real	effort_level	estado	ventana_s	herramientas_total	herramientas_aprobadas	herramientas_completadas	herramientas_fallidas	herramientas_denegadas	denegadas_aidlc_engine	peticiones_modelo_kiro_log	payload_pico_chars	autocompactacion	compactacion_pct_proyectado
 SUB001	2	resto	composer	aidlc-composer-agent	claude-opus-5.5	no_registrado	success	315.661	37	26	9	1	1	1	na	na	no	na
 SUB002	3	resto	composer	aidlc-composer-agent	claude-opus-5.5	no_registrado	success	116.055	16	13	3	0	0	0	na	na	no	na
 SUB003	6	resto	product	aidlc-product-lead-agent	claude-opus-5.5	no_registrado	success	115.014	25	22	3	0	0	0	na	na	no	na
