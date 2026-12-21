@@ -1,0 +1,26 @@
+name: Verificar reproducibilidad y sanitización
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verificar integridad de datos y cifras del informe
+        run: python3 scripts/verificar_todo.py
+
+      - name: Auditar sanitización y ausencia de fugas
+        run: python3 scripts/auditar_sanitizacion.py
+
+      - name: Ejecutar suite de pruebas unitarias
+        run: python3 -m unittest discover -s scripts/tests -v

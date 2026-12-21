@@ -1,0 +1,393 @@
+%!TEX TS-program = lualatex
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[letterpaper,left=23mm,right=23mm,top=19mm,bottom=19mm,footskip=10.5mm,headheight=19pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont[Scale=0.92]{TeX Gyre Heros}
+\setmonofont[Scale=0.86]{Latin Modern Mono}
+
+\usepackage[spanish,es-tabla]{babel}
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Figura}%
+}
+
+\usepackage{setspace}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{24,28,32}
+\definecolor{slate}{RGB}{36,56,78}
+\definecolor{muted}{RGB}{96,104,114}
+\definecolor{rulegray}{RGB}{206,212,218}
+\definecolor{tint}{RGB}{246,248,250}
+
+\usepackage{titlesec}
+\titleformat{\section}
+  {\sffamily\large\bfseries\color{slate}}
+  {\thesection.}{0.5em}{}[{\color{rulegray}\titlerule[0.5pt]}]
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+
+\titleformat{\subsection}
+  {\sffamily\normalsize\bfseries\color{ink}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+
+\titleformat{\paragraph}[runin]
+  {\sffamily\small\bfseries\color{ink}}
+  {}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{5.5pt}{0.55em}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}Guía inicial de adopción de AI-DLC}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}Morris \& Opazo}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+
+\fancypagestyle{firstpage}{%
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.3em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=3pt,topsep=3pt,parsep=0pt}
+
+\usepackage{caption}
+\captionsetup{
+  font={small,sf},
+  labelfont={bf,color=slate},
+  textfont={color=ink},
+  justification=raggedright,
+  singlelinecheck=false,
+  skip=5pt
+}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,babel}
+
+\usepackage{needspace}
+\usepackage{float}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{
+  pdftitle={Guía inicial de adopción de AI-DLC},
+  pdfauthor={Morris \& Opazo}
+}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\raggedbottom
+\color{ink}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+% --- Encabezado editorial sobrio ---
+\noindent{\color{slate}\rule{\linewidth}{1.2pt}}\par
+\vspace{6pt}
+{\sffamily\footnotesize\color{muted}\MakeUppercase{Morris \& Opazo \quad|\quad Guía técnica de adopción}}\par
+\vspace{4pt}
+{\sffamily\LARGE\bfseries\color{slate}Guía inicial de adopción de AI-DLC}\par
+\vspace{3pt}
+{\sffamily\normalsize\color{muted}Criterios de encaje, configuración de piloto y prácticas de uso con Kiro}\par
+\vspace{6pt}
+{\sffamily\footnotesize\color{ink}%
+\textbf{Audiencia:} ingenieros de software, arquitectos y líderes técnicos \quad\textbar\quad
+\textbf{Ámbito:} piloto inicial monousuario}\par
+\vspace{4pt}
+\noindent{\color{rulegray}\rule{\linewidth}{0.6pt}}\par
+\vspace{5pt}
+
+\paragraph{Propósito y alcance}
+Esta guía reúne criterios prácticos para evaluar cuándo conviene introducir \emph{AI-Driven Development Life Cycle} (AI-DLC) en un proyecto de consultoría de Morris \& Opazo, cómo configurar un piloto sobre Kiro y qué prácticas sostener durante la ejecución diaria. Las recomendaciones derivan de un \textbf{estudio de caso interno}: el desarrollo sobre AWS de un prototipo de gobernanza de agentes de IA conducido de forma individual con AI-DLC sobre Kiro, observado tanto en su entrega inicial como ante un cambio tardío de requisitos sobre unidades ya cerradas. En este documento, \textbf{piloto} designa el desarrollo acotado que una persona o equipo ejecuta aplicando esta guía para comprobar el encaje de AI-DLC en su proyecto antes de extenderlo. Quedan fuera de alcance los flujos concurrentes con varias personas sobre un mismo encargo y la operación continua en producción.
+
+\paragraph{Conocimientos previos}
+El documento supone práctica habitual de ingeniería de software (control de versiones con Git, ejecución en terminal y pruebas automatizadas) y experiencia previa con agentes de programación. Los conceptos propios del desarrollo guiado por especificaciones y de AI-DLC se introducen en la sección~\ref{sec:modelo} antes de usarlos. Quienes evalúan la viabilidad de un proyecto pueden concentrarse en las secciones~\ref{sec:modelo} y~\ref{sec:encaje}; los ingenieros y arquitectos que conducirán el piloto necesitarán el documento completo.
+
+% =====================================================================
+\section{Cómo funciona AI-DLC: modelo técnico mínimo}
+\label{sec:modelo}
+
+Al delegar tareas extensas a agentes basados en modelos de lenguaje aparecen dos límites técnicos. Primero, un modelo carece de memoria persistente entre sesiones, de modo que las decisiones tomadas en el chat se pierden al reiniciar la conversación. Segundo, las instrucciones redactadas en lenguaje natural se cumplen de forma probabilística: a medida que crece el contexto, el agente omite reglas vigentes o introduce supuestos sin consultar.
+
+El \textbf{desarrollo guiado por especificaciones} (\emph{Spec-Driven Development}, SDD) responde al primer límite sacando las decisiones del chat hacia documentos versionados en disco antes de escribir código, separando qué debe hacer el sistema (requisitos y contratos) de cómo se implementa. En la práctica interesan dos niveles de rigor: \textbf{\emph{spec-first}}, donde la especificación guía la construcción inicial, y \textbf{\emph{spec-anchored}}, donde la especificación se mantiene sincronizada con el código cuando cambian los requisitos.
+
+AI-DLC añade una respuesta al segundo límite mediante un \textbf{motor determinista} sin inteligencia artificial que gobierna el orden de etapas y valida reglas verificables por máquina. En lugar de confiar en que el modelo recuerde cada paso del método, AI-DLC reparte el trabajo entre una capa determinista y ejecutores probabilísticos (figura~\ref{fig:arquitectura-aidlc}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Latex,
+  font=\sffamily\footnotesize,
+  human/.style={draw=slate,thick,rounded corners=2pt,fill=white,align=center,text width=2.95cm,minimum height=1.15cm,inner sep=4pt},
+  det/.style={draw=slate,semithick,rounded corners=2pt,fill=tint,align=left,text width=4.15cm,inner sep=4.5pt},
+  llm/.style={draw=black!55,semithick,rounded corners=2pt,fill=white,align=left,text width=4.35cm,inner sep=4.5pt},
+  sub/.style={draw=black!45,rounded corners=2pt,fill=white,align=left,text width=4.35cm,inner sep=4.5pt},
+  arr/.style={->,semithick,draw=slate},
+  darr/.style={->,semithick,dashed,draw=black!60}
+]
+  \node[human] (ing) {\textbf{Ingeniero}\\{\scriptsize Fija alcance, aprueba compuertas y decide cambios}};
+
+  \node[det, right=7mm of ing] (kiro) {\textbf{Kiro (\emph{harness}) y \emph{hooks}}\\
+    {\scriptsize Intercepta herramientas antes de tocar el repositorio y registra turnos humanos.}};
+
+  \node[det, below=7mm of kiro] (motor) {\textbf{Motor determinista (AI-DLC)}\\
+    {\scriptsize Estado en disco, grafo de dependencias, guardas configurables y \emph{checkpoint} de pruebas.}};
+
+  \node[llm, right=8mm of kiro] (cond) {\textbf{Agente conductor (LLM)}\\
+    {\scriptsize Conduce el flujo, diseña, planifica, consulta directivas al motor y delega tareas.}};
+
+  \node[sub, below=5.5mm of cond] (dev) {\textbf{Subagente desarrollador (LLM)}\\
+    {\scriptsize Escribe código y pruebas en un contexto aislado.}};
+
+  \node[sub, below=4.5mm of dev] (rev) {\textbf{Subagente revisor (LLM)}\\
+    {\scriptsize Inspecciona diseños o código y emite hallazgos y veredicto.}};
+
+  % Punto auxiliar en el canal derecho para enrutar la delegación al revisor sin cruzar texto
+  \coordinate (ch) at ([xshift=4.5mm]cond.east);
+  \coordinate (chb) at (ch |- rev.east);
+
+  \draw[arr] (ing.east) -- (kiro.west);
+  \draw[<->,semithick,draw=slate] (kiro.south) -- (motor.north);
+  \draw[arr] (kiro.east) -- (cond.west);
+  \draw[darr] (cond.south) -- (dev.north);
+  \draw[darr] (cond.east) -- (ch) -- (chb) -- (rev.east);
+
+  \begin{scope}[on background layer]
+    \node[draw=rulegray,dashed,rounded corners=3pt,fit=(kiro)(motor),inner sep=5pt,
+          label={[font=\sffamily\scriptsize\color{slate},anchor=south]north:Capa determinista (sin IA)}] {};
+    \node[draw=rulegray,dashed,rounded corners=3pt,fit=(cond)(dev)(rev)(ch)(chb),inner sep=5pt,
+          label={[font=\sffamily\scriptsize\color{muted},anchor=south]north:Ejecutores probabilísticos (sin memoria)}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Separación de responsabilidades entre el ingeniero, la capa determinista (Kiro y motor de AI-DLC) y los ejecutores basados en modelos de lenguaje.}
+\label{fig:arquitectura-aidlc}
+\end{figure}
+
+\subsection{Roles y entorno de ejecución}
+
+\textbf{Kiro} actúa como \emph{harness}: el entorno que ejecuta a los agentes, gestiona la ventana de contexto, los permisos de herramientas, la delegación a subagentes y los registros de sesión. AI-DLC instala \textbf{\emph{hooks}} dentro de Kiro, es decir, interceptores que se disparan de forma automática antes o después de cada herramienta sin depender de la atención del modelo. Antes de escribir un archivo, ejecutar un comando o delegar un subagente, el \emph{hook} consulta al motor determinista y bloquea la acción si el estado vigente la restringe.
+
+Los agentes cumplen roles separados y operan sin memoria entre sesiones:
+\begin{itemize}
+  \item \textbf{Agente conductor:} mantiene la conversación principal con el ingeniero, solicita al motor la directiva vigente, ejecuta las etapas de especificación, diseño y planificación, y delega tareas acotadas. Es el único agente autorizado a avanzar el estado del proceso.
+  \item \textbf{Subagente desarrollador:} recibe una tarea de implementación y escribe código y pruebas dentro de una ventana de contexto aislada.
+  \item \textbf{Subagente revisor:} evalúa especificaciones, diseños o código en una ventana aislada y devuelve un informe con hallazgos clasificados por severidad y un veredicto textual favorable (\texttt{READY}) o desfavorable (\texttt{NOT-READY}).
+\end{itemize}
+
+Esta arquitectura distingue dos clases de verificación: los \textbf{controles computacionales}, ejecutados por software determinista (pruebas automatizadas, compilación, análisis estático, guardas de \emph{hooks} y verificación de integridad de archivos), y los \textbf{controles inferenciales}, ejecutados por modelos de lenguaje (reglas en prosa y subagentes revisores), cuyo comportamiento es probabilístico y consume cómputo de inferencia.
+
+\subsection{Estructura del trabajo y mecanismos de control}
+
+El trabajo dentro de AI-DLC se organiza en cuatro niveles:
+\begin{itemize}
+  \item \textbf{\emph{Space}:} directorio compartido que almacena las reglas persistentes aplicables a todas las sesiones, separadas por alcance de organización, equipo y proyecto. Es texto orientativo que el modelo interpreta de forma probabilística, a diferencia de los bloqueos deterministas aplicados por los \emph{hooks}.
+  \item \textbf{\emph{Intent}:} el encargo o producto completo. Conserva en disco un archivo de estado (etapa activa, unidad activa y configuración vigente), un grafo de dependencias entre unidades y un registro de auditoría cronológico.
+  \item \textbf{Unidad:} cada incremento implementable en que se divide el \emph{Intent}. En ejecución secuencial, cada unidad recorre sus etapas de diseño, planificación, construcción y cierre antes de pasar a la siguiente.
+  \item \textbf{Paso:} cada tarea concreta y verificable dentro del plan de programación de una unidad.
+\end{itemize}
+
+El ciclo avanza desde etapas globales de definición (\emph{Inception}: requisitos, modelo de dominio, descomposición en unidades y contratos) hacia la construcción iterativa por unidades (\emph{Construction}). El ingeniero regula ese avance mediante cuatro controles:
+\begin{itemize}
+  \item \textbf{Compuertas (\emph{gates}):} pausas obligatorias al cerrar una etapa donde el ingeniero revisa el entregable y decide aprobarlo o solicitar cambios antes de continuar.
+  \item \textbf{Política de control:} fija el grado de bloqueo de las guardas deterministas frente a ediciones sobre planes aprobados o archivos revisados, con tres modos: estricta (\texttt{strict}), relajada (\texttt{relaxed}) y desactivada (\texttt{off}). En \texttt{strict}, modificar un plan aprobado o código revisado detiene el avance hasta repetir la aprobación o la revisión. En \texttt{relaxed}, el motor registra la edición y permite continuar, manteniendo activas la aprobación inicial del plan y las restricciones de rol sobre los subagentes.
+  \item \textbf{Subagentes revisores:} revisión semántica previa al cierre de etapas de diseño y construcción. Puede operar en modo informativo, en modo adversarial con ciclos de corrección, o desactivarse a nivel del \emph{Intent}.
+  \item \textbf{\emph{Checkpoint} de construcción:} compuerta determinista de cierre de cada unidad. Ejecuta un comando de verificación aprobado por el ingeniero y comprueba que los archivos del espacio de trabajo permanezcan sin alteraciones durante la ejecución. La primera unidad exige cierre humano; las unidades siguientes admiten cierre automático si se habilita el modo autónomo.
+\end{itemize}
+
+% =====================================================================
+\section{Cuándo adoptar AI-DLC y cuándo no}
+\label{sec:encaje}
+
+AI-DLC agrega valor cuando los supuestos de su motor de proceso coinciden con la forma real de construir el proyecto. Cuando esos supuestos chocan con el trabajo diario, el equipo termina desactivando guardas y revisores para poder avanzar, pagando la sobrecarga del marco sin obtener sus beneficios. Antes de iniciar un piloto conviene evaluar cuatro criterios.
+
+\subsection{Descomposición del sistema: unidades acotadas frente a cortes verticales}
+
+Este es el criterio decisivo. AI-DLC parte del supuesto de que el sistema se divide en unidades acotadas e independientes (módulos o servicios con fronteras y archivos separados) que rara vez vuelven a editarse después de cerrarse. Aunque el marco contempla un primer corte vertical (\emph{walking skeleton}) para validar la integración de extremo a extremo en la primera unidad, a partir de la segunda espera módulos separados con mínima interferencia entre sí.
+
+En proyectos con agentes de programación suele resultar conveniente trabajar mediante cortes verticales delgados que recorren toda la aplicación en cada incremento, porque permiten validar temprano que las piezas se conectan y acotan el riesgo de entregas incompletas. Sin embargo, ese estilo reabre y edita archivos compartidos de unidades ya aprobadas en cada incremento. Bajo control estricto, el motor trata esas ediciones iterativas como modificaciones sobre trabajo cerrado y multiplica las re-revisiones sobre unidades anteriores. Si el proyecto exige crecer por cortes verticales acoplados sobre una misma base compartida, AI-DLC trabaja en contra del flujo del equipo.
+
+\subsection{Estabilidad del alcance y costo de cambios tardíos}
+
+Reabrir las etapas globales de \emph{Inception} permite incorporar cambios de alcance manteniendo sincronizadas las especificaciones con el código (\emph{spec-anchored}) sin perder archivos en disco. El costo de esa sincronización es estructural: retroceder invalida en cascada los documentos y revisiones dependientes y obliga a recorrer de nuevo las etapas afectadas antes de volver a programar. En el estudio interno, incorporar una nueva unidad sobre un sistema ya en marcha consumió más de un tercio del cómputo del episodio antes de escribir la primera línea de código de esa unidad. AI-DLC rinde bien cuando el alcance se estabiliza antes de construir y los cambios estructurales son poco frecuentes. Si el proyecto opera en exploración continua con requisitos cambiantes sobre entregas previas, el costo de coordinación supera el beneficio documental.
+
+\subsection{Capacidad de ventana de contexto y presupuesto de proceso}
+
+En modelos de lenguaje, incorporar texto ajeno a la tarea diluye la atención y degrada la calidad antes de agotar el límite nominal de la ventana (\emph{context rot}). Aunque AI-DLC aísla la construcción y las revisiones en subagentes, el agente conductor ejecuta directamente las etapas de diseño y planificación y carga los protocolos del marco en su propia conversación. En la experiencia interna, más de la mitad del texto leído al inicio de cada sesión correspondió a protocolos del proceso y cerca de un tercio de las sesiones superó los 200.000 \emph{tokens} en los primeros cinco minutos.
+
+Por esa razón, adoptar AI-DLC requiere dos condiciones de recursos: disponer de modelos con ventana amplia para el agente conductor (del orden de un millón de \emph{tokens} para evitar compactaciones prematuras) y presupuestar que una proporción significativa del cómputo total (en torno a dos quintos en el estudio de caso) se dedicará a especificación, revisión y orquestación del proceso, además de la escritura de código.
+
+\subsection{Madurez de las pruebas automatizadas}
+
+El control más confiable del entorno es el \emph{checkpoint} determinista de construcción, que rechaza el cierre de unidad ante pruebas fallidas o escrituras concurrentes aun cuando se relajan otras guardas. Si el proyecto carece de pruebas automatizadas ejecutables por comando (o el equipo no planea construirlas desde la primera unidad), AI-DLC pierde su principal verificación objetiva y queda apoyado sobre controles probabilísticos.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Criterios de decisión antes de iniciar un piloto con AI-DLC.}
+\label{tab:encaje}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}L{2.8cm}YY@{}}
+\toprule
+\textbf{Criterio} & \textbf{Buen encaje para un piloto con AI-DLC} & \textbf{Preferir especificaciones ligeras sin motor} \\
+\midrule
+Descomposición del sistema & Módulos o servicios acotados con fronteras estables tras la primera unidad. & Cortes verticales delgados que reeditan archivos compartidos en cada incremento. \\
+\addlinespace[4pt]
+Estabilidad del alcance & Requisitos definibles antes de construir; cambios estructurales poco frecuentes. & Exploración continua con cambios frecuentes sobre unidades ya cerradas. \\
+\addlinespace[4pt]
+Contexto y presupuesto & Acceso a modelos con ventana amplia en el conductor y margen para costos de proceso. & Ventanas restringidas (200.000 \emph{tokens} o menos) o presupuesto acotado solo a código. \\
+\addlinespace[4pt]
+Pruebas automatizadas & Batería ejecutable por comando que cubre pruebas locales y regresiones entre unidades. & Verificación predominantemente manual o entorno difícil de probar de forma automatizada. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Si el proyecto falla en el primer criterio o acumula dos o más señales de la columna derecha de la tabla~\ref{tab:encaje}, resulta preferible aplicar principios de SDD de forma ligera (especificaciones versionadas en el repositorio, pruebas automatizadas y reglas concisas de Kiro) sin introducir el motor de proceso completo.
+
+% =====================================================================
+\section{Configuración inicial de un piloto}
+\label{sec:configuracion}
+
+La adopción debe comenzar con un piloto acotado, conducido de forma individual sobre un proyecto interno o un componente de riesgo controlado, antes de extender el marco a entregas comprometidas con clientes. Cinco decisiones de configuración previas a la primera unidad determinan gran parte del costo y la fricción posteriores.
+
+\subsection{Calibrar la política de control según el aislamiento real}
+
+Elegir la política estricta (\texttt{strict}) solo cuando la arquitectura separa limpiamente los archivos de cada unidad y el proyecto exige trazabilidad completa de revisiones. Si el equipo prevé ajustes controlados sobre código abierto o archivos compartidos entre unidades, iniciar en modo relajado (\texttt{relaxed}) evita ciclos repetitivos de bloqueo manteniendo activos la aprobación inicial del plan de programación, la separación de permisos de los subagentes y el \emph{checkpoint} determinista de cierre.
+
+\subsection{Separar modelos por rol, etapa y esfuerzo}
+
+Las delegaciones a subagentes concentran la mayor parte de las peticiones al modelo y del gasto en cómputo, y sostener el modelo más costoso durante todo el flujo encarece tareas de coordinación que no requieren razonamiento de frontera. Una asignación equilibrada distingue el rol y la etapa:
+\begin{itemize}
+  \item \textbf{Agente conductor en diseño y planificación:} usar el modelo de mayor capacidad con ventana amplia (por ejemplo, de gama Opus) durante \emph{Inception} y las etapas de diseño funcional y planificación de cada unidad, donde se fijan requisitos, fronteras entre unidades, contratos y pasos de implementación.
+  \item \textbf{Agente conductor en generación de código:} una vez aprobado el plan de la unidad, bajar a un modelo equilibrado con ventana amplia (por ejemplo, de gama Sonnet), suficiente para coordinar la delegación por pasos, verificar salidas y conducir el cierre sin pagar costo de frontera en cada turno.
+  \item \textbf{Subagente desarrollador:} usar un modelo liviano (por ejemplo, de gama Haiku) en pasos simples de código y pruebas, o equilibrado (de gama Sonnet) cuando la tarea sea más compleja, escalando al modelo de mayor capacidad (Opus) únicamente cuando un mismo paso falla de forma repetida.
+  \item \textbf{Subagente revisor:} usar un modelo de mayor capacidad (por ejemplo, de gama Opus) para detectar contradicciones de contrato o arquitectura, con esfuerzo calibrado según la criticidad de la etapa para evitar gasto excesivo en iteraciones menores.
+\end{itemize}
+
+\subsection{Acotar la delegación en las reglas persistentes del equipo}
+
+Cuando el agente conductor entrega el plan completo de una unidad a un solo subagente desarrollador, este puede acumular cientos de llamadas a herramientas hasta saturar y compactar su ventana de contexto. Para mantener ventanas limpias y conservar el control del avance, conviene incorporar desde el primer día una regla explícita en la memoria de equipo del \emph{Space}:
+
+\begin{quote}
+\sffamily\small\color{slate}
+Delegar la implementación de forma secuencial: un subagente desarrollador por cada paso del plan (o por un par de pasos fuertemente acoplados). Escalar al modelo de mayor capacidad solo si un mismo paso falla dos veces consecutivas.
+\end{quote}
+
+Esta regla acota cada subagente a un alcance verificable, facilita diagnosticar fallos y evita compactaciones durante la construcción.
+
+\subsection{Aprobar un comando de verificación amplio para el \texorpdfstring{\emph{checkpoint}}{checkpoint}}
+
+El comando de verificación del \emph{checkpoint} se define una vez y el motor lo reutiliza al cerrar cada unidad. Conviene diseñarlo desde la primera unidad para que valide dos niveles: comprobaciones locales del repositorio (estilo, tipado, pruebas unitarias, cobertura mínima, validación de infraestructura como código y análisis estático de seguridad) y pruebas de integración o de extremo a extremo que cubran también las unidades ya cerradas. Así, cada cierre verifica tanto la unidad activa como la ausencia de regresiones en el resto del sistema.
+
+Al mismo tiempo, el comando debe evitar escribir archivos rastreados o cachés dentro del repositorio durante su ejecución, porque el motor comprueba que el espacio de trabajo permanezca intacto entre el inicio y el fin de la ejecución y rechaza el cierre si detecta escrituras. Conviene además establecer como regla de equipo priorizar las correcciones rápidas en local y reservar la ejecución completa del \emph{checkpoint} para el cierre de la unidad, evitando repetir despliegues o pruebas costosas tras cada ajuste menor.
+
+\subsection{Fijar prácticas base en la memoria del \texorpdfstring{\emph{Space}}{Space}}
+
+Antes de iniciar la generación de código, documentar en las reglas del \emph{Space} las convenciones que regirán todo el proyecto: estrategia de ramas e integración en Git, criterios mínimos de pruebas (por ejemplo, pruebas de aceptación previas al código y umbrales de cobertura) y decisiones transversales de arquitectura. Cuando surjan correcciones repetitivas durante el piloto, promoverlas como reglas permanentes del \emph{Space} tras confirmación humana en compuerta, de modo que apliquen de forma consistente desde la etapa siguiente.
+
+% =====================================================================
+\section{Operación diaria y gestión de cambios}
+\label{sec:operacion}
+
+Una vez configurado el piloto, la disciplina cotidiana se concentra en seis prácticas.
+
+\subsection{Invertir la supervisión humana en \texorpdfstring{\emph{Inception}}{Inception}}
+
+La mayor rentabilidad del tiempo del ingeniero está en las compuertas de las etapas centrales de \emph{Inception}: análisis de requisitos, modelo de dominio, descomposición en unidades y definición de contratos. En el estudio de caso, todas las solicitudes humanas de cambio se concentraron en esas cuatro etapas. Dedicar revisión rigurosa allí permite detectar límites mal trazados entre unidades, requisitos ambiguos o contratos incompletos antes de escribir código, cuando corregir cuesta una fracción del esfuerzo posterior.
+
+\subsection{Validar la primera unidad manualmente y evaluar el modo autónomo}
+
+Conviene supervisar de cerca la primera unidad completa para confirmar que el tamaño de los pasos, las convenciones del código, las pruebas y el comando de verificación funcionan sin fricción. Una vez validada la primera unidad y con especificaciones claras, habilitar el modo autónomo reduce las interrupciones en las unidades siguientes. El modo autónomo debe combinarse siempre con el \emph{checkpoint} determinista activo. La automatización descansa en pruebas ejecutables que fallen ante regresiones, y la supervisión humana se reserva para los cambios de diseño o de alcance.
+
+\subsection{Usar los subagentes revisores con criterio humano}
+
+Los subagentes revisores son controles inferenciales: aportan una segunda mirada útil sobre contratos, arquitectura y código, pero su juicio es probabilístico y su costo de cómputo es alto.
+
+Un veredicto favorable puede coexistir con hallazgos mayores abiertos. La rúbrica de revisión admite aprobar con hallazgos mayores pendientes, y el motor valida el veredicto textual sin contrastarlo de forma determinista contra el conteo de severidades. En modo autónomo, esos hallazgos pasan sin detener el cierre. Además, los informes suelen mezclar contradicciones de diseño o contrato con casos borde, dependencias de unidades futuras y omisiones documentales. Corresponde al ingeniero leer los hallazgos en etapas críticas y decidir cuáles bloquean la entrega actual y cuáles se postergan.
+
+La activación de revisores aplica al \emph{Intent} completo. Desactivarlos de forma temporal y volver a activarlos más adelante puede obligar al motor a revalidar unidades anteriores cuyas revisiones hayan perdido vigencia. Conviene definir una política estable por fase (por ejemplo, mantener revisores activos en \emph{Inception} o en modo informativo, y concentrar las re-revisiones al cierre de unidad) en lugar de alternarlos continuamente.
+
+\subsection{Cambio de sesión y continuidad desde el estado en disco}
+
+Conviene permanecer en la misma sesión mientras exista margen en la ventana de contexto para evitar recargar los protocolos del marco. Abrir una sesión limpia resulta preferible en tres situaciones: al acercarse al umbral de compactación, al cerrar un hito con el contexto cargado (por ejemplo, al terminar el diseño antes de generar código) y al cambiar el modelo del agente conductor, donde la caché del historial previo deja de reutilizarse.
+
+Al reanudar o continuar, el motor determinista decide el paso siguiente leyendo exclusivamente el archivo de estado en disco y el grafo de dependencias entre unidades, completando todas las unidades de un nivel de dependencia antes de pasar al siguiente. Las notas dejadas en texto libre en la conversación o en el registro de auditoría no modifican ese estado.
+
+En la práctica diaria esto exige dos hábitos. Primero, no pausar el flujo con pendientes informales sobre una unidad cerrada. Si quedan correcciones por hacer, conviene reabrirla formalmente o completar los ajustes antes de pausar, porque al reanudar en la sesión siguiente el motor avanzará hacia la unidad siguiente según su estado guardado. Segundo, cada vez que se agregue una unidad nueva o se alteren prerrequisitos, comprobar qué unidades quedaron en el nivel de dependencia activo antes de reanudar, para redirigir el flujo explícitamente si la prioridad del equipo difiere del orden del grafo.
+
+\subsection{Evaluar el alcance antes de reabrir \texorpdfstring{\emph{Inception}}{Inception}}
+
+Ante un requisito nuevo que aparece durante la construcción, conviene distinguir dos casos. Si el cambio es local y se contiene dentro de la unidad en curso sin alterar contratos compartidos ni la descomposición en unidades, incorporarlo dentro del ciclo de la unidad activa evita reabrir etapas globales. Si el cambio es estructural o exige crear una unidad nueva, reabrir formalmente \emph{Inception} mantiene sincronizadas las especificaciones sin borrar el trabajo en disco y permite decidir en cada etapa si conservar, modificar o rehacer los documentos existentes. Antes de ejecutar esa reapertura, evaluar el costo de revalidación en cascada y definir cómo se tratarán las unidades ya cerradas sin cambios funcionales para evitar pagar re-revisiones innecesarias sobre código intacto.
+
+\subsection{Criterios para ajustar o detener el piloto}
+
+Conviene acordar de antemano las señales para detener el piloto y evitar sostener el marco por inercia. Si el equipo observa de forma sostenida re-revisiones repetidas sobre unidades cerradas por ediciones en archivos compartidos, un peso creciente de la orquestación y la revisión que desplaza el presupuesto de construcción sin reducir fallos, o la necesidad de desactivar la mayoría de las guardas y revisores para lograr avanzar, la decisión adecuada es retirar el motor en ese proyecto y continuar con especificaciones versionadas ligeras y verificación automatizada directa.
+
+% =====================================================================
+\clearpage
+\section{Referencia rápida}
+\label{sec:referencia}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Controles y configuración base para un piloto con AI-DLC.}
+\label{tab:controles-ref}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}L{4.5cm}Y@{}}
+\toprule
+\textbf{Mecanismo} & \textbf{Qué gobierna} & \textbf{Configuración o uso recomendado} \\
+\midrule
+Política de control & Bloqueo de guardas ante ediciones sobre planes aprobados o archivos revisados. & \texttt{strict} solo con unidades aisladas; \texttt{relaxed} cuando existe iteración controlada sobre código abierto. \\
+\addlinespace[2.5pt]
+Modelos por rol y etapa & Modelo y esfuerzo del agente conductor según la fase, y de los subagentes desarrollador y revisor. & Ventana amplia en el conductor: mayor capacidad (Opus) en diseño y planificación, y equilibrado (Sonnet) en generación de código; liviano (Haiku) o equilibrado (Sonnet) en desarrolladores por paso, con escalamiento ante fallos; mayor capacidad (Opus) con esfuerzo calibrado en revisores. \\
+\addlinespace[2.5pt]
+Reglas de equipo (\emph{Space}) & Prácticas persistentes leídas en cada etapa. & Fijar delegación secuencial de un paso por subagente desarrollador, política de pruebas y priorización de correcciones locales. \\
+\addlinespace[2.5pt]
+\emph{Checkpoint} de construcción & Verificación determinista obligatoria al cierre de unidad. & Mantener siempre activo; incluir pruebas locales, análisis estático y regresión sobre unidades cerradas. \\
+\addlinespace[2.5pt]
+Subagentes revisores & Revisión semántica probabilística de diseños y código. & Mantener estable por fase; revisar manualmente hallazgos en etapas críticas; evitar depender solo del veredicto textual en modo autónomo. \\
+\addlinespace[2.5pt]
+Estado en disco y grafo & Etapa activa, unidad vigente y orden de avance por niveles de dependencia. & Reflejar formalmente reaperturas y pausas en el estado; verificar el nivel activo tras cambiar dependencias. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\vspace{2pt}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Situaciones frecuentes en ejecución, causa de diseño y acción recomendada.}
+\label{tab:sintomas-ref}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}L{4.5cm}Y@{}}
+\toprule
+\textbf{Situación observada} & \textbf{Causa en el diseño del entorno} & \textbf{Acción recomendada} \\
+\midrule
+Bloqueos repetidos al editar un plan aprobado o un documento revisado. & Las guardas en modo \texttt{strict} protegen entregables ya aprobados o revisados. & Usar la reapertura formal o el desbloqueo explícito autorizado por el ingeniero; si ocurre con frecuencia, evaluar \texttt{relaxed}. \\
+\addlinespace[2.5pt]
+Re-revisiones encadenadas sobre una unidad cerrada al avanzar en la siguiente. & La unidad activa editó archivos compartidos con la unidad previa bajo política \texttt{strict}. & Revisar las fronteras entre unidades; desacoplar archivos compartidos, pasar a \texttt{relaxed} o replantear el uso del motor en proyectos por cortes verticales. \\
+\addlinespace[2.5pt]
+Subagente desarrollador lento, repetitivo o con compactación de contexto. & El agente conductor delegó el plan completo de la unidad en un solo turno de subagente. & Añadir en las reglas del \emph{Space} la delegación secuencial de un paso (o un par acoplado) por subagente desarrollador. \\
+\addlinespace[2.5pt]
+Al reanudar una sesión, el motor inicia otra unidad en lugar de atender pendientes anotados. & El motor obedece únicamente el archivo de estado y el grafo de dependencias, sin leer notas en texto libre. & Reabrir formalmente la unidad con pendientes antes de pausar, o redirigir el flujo tras verificar el nivel de dependencia vigente. \\
+\addlinespace[2.5pt]
+\emph{Checkpoint} rechazado aunque las pruebas terminaron sin errores. & Un subagente activo o el propio comando de verificación modificó archivos vigilados del repositorio durante la ejecución. & Esperar a que terminen los subagentes activos, asegurar que el comando no escriba archivos rastreados y relanzar el \emph{checkpoint}. \\
+\addlinespace[2.5pt]
+Una unidad avanza en modo autónomo con hallazgos mayores sin resolver. & El motor comprueba el veredicto textual del revisor LLM y no valida de forma determinista el conteo de severidades. & Inspeccionar los informes en etapas críticas con criterio humano y mantener aprobación manual donde el riesgo de dominio sea alto. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

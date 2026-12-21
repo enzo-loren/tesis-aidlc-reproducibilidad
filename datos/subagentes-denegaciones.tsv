@@ -1,0 +1,15 @@
+sub_idx	ordinal_padre	cohorte	rol	herramienta	categoria_denegacion	patron_comando_sanitizado
+SUB001	2	resto	composer	execute_bash	regla_perfil_subagente_aidlc_engine	aidlc engine graph --help
+SUB012	21	resto	reviewer	execute_bash	regla_perfil_subagente_aidlc_engine	aidlc engine sensor-traceability --help
+SUB015	28	U1_U2	reviewer	execute_bash	regla_perfil_subagente_aidlc_engine	aidlc engine sensor-traceability --stage functional-design --help
+SUB016	30	U1_U2	reviewer	execute_bash	regla_perfil_subagente_aidlc_engine	aidlc engine --help
+SUB017	30	U1_U2	reviewer	execute_bash	regla_perfil_subagente_aidlc_engine	aidlc engine --help
+SUB018	30	U1_U2	reviewer	execute_bash	regla_perfil_subagente_aidlc_engine	aidlc engine --help
+SUB034	64	U1_U2	reviewer	execute_bash	regla_perfil_subagente_aidlc_engine	aidlc engine sensor-traceability --stage functional-design --output-path <artefacto_intent>
+SUB061	105	resto	reviewer	execute_bash	regla_perfil_subagente_aidlc_engine	aidlc engine sensor-traceability --stage nfr-requirements --output-path <artefacto_intent>
+SUB099	191	cambio_OTLP	dev	execute_bash	advertencia_proceso_segundo_plano	npx vite preview --port <puerto> --strictPort --host 127.0.0.1 &
+SUB106	193	cambio_OTLP	dev	execute_bash	advertencia_proceso_segundo_plano	npx vite preview --port <puerto> --strictPort --host 127.0.0.1 &
+SUB106	193	cambio_OTLP	dev	execute_bash	advertencia_proceso_segundo_plano	npx vite preview --port <puerto> --strictPort --host 127.0.0.1 &
+SUB106	193	cambio_OTLP	dev	execute_bash	error_parseo_shell	cd <modulo> && python3 - <<'EOF' <script_multilinea> EOF; aws cloudformation ...
+SUB111	196	cambio_OTLP	dev	execute_bash	regla_perfil_subagente_aidlc_engine	cp <archivo_tmp> <artefacto_intent> && ... && aidlc engine sensor-traceability --help
+SUB113	197	cambio_OTLP	dev	execute_bash	error_parseo_shell	cd <modulo> && python3 - <<'E' <script_multilinea_edicion> E

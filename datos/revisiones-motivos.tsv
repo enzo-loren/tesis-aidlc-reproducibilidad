@@ -1,0 +1,51 @@
+inv_rev_idx	sub_idx	ordinal_padre	cohorte	nivel_alcance	rol_subagente	agente	estado	revision_idx	motivo_invocacion	turno_con_dev	notas_motivo
+IR01	SUB003	6	resto	intent	product	aidlc-product-lead-agent	success	REV01	primera_pasada_normal	no	Primera revision normal de intent-capture
+IR02	SUB007	10	resto	intent	product	aidlc-product-lead-agent	success	REV02	primera_pasada_normal	no	Primera revision normal de requirements-analysis
+IR03	SUB008	12	resto	intent	product	aidlc-product-lead-agent	success	REV03	re_revision_hallazgos_o_cambios	no	Re-revision de requirements-analysis tras respuestas y ajustes
+IR04	SUB009	13	resto	intent	product	aidlc-product-lead-agent	success	REV04	re_revision_hallazgos_o_cambios	no	Segunda re-revision de requirements-analysis tras Request Changes
+IR05	SUB010	15	resto	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV05	primera_pasada_normal	no	Primera revision normal de domain-design
+IR06	SUB011	16	resto	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV06	re_revision_hallazgos_o_cambios	no	Re-revision de domain-design tras Request Changes
+IR07	SUB012	21	resto	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV07	primera_pasada_normal	no	Primera revision normal de units-generation
+IR08	SUB013	23	resto	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV08	primera_pasada_normal	no	Primera revision normal de contract-design (NOT-READY)
+IR09	SUB014	24	resto	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV09	re_revision_hallazgos_o_cambios	no	Re-revision de contract-design tras corregir hallazgos de REV08
+IR10	SUB015	28	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV10	primera_pasada_normal	no	Primera revision normal de functional-design de U1
+IR11	SUB016	30	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV11	primera_pasada_normal	no	Primera revision normal de diseno NFR e infraestructura de U1
+IR12	SUB017	30	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV12	primera_pasada_normal	no	Primera revision normal de diseno NFR e infraestructura de U1
+IR13	SUB018	30	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV13	primera_pasada_normal	no	Primera revision normal de diseno NFR e infraestructura de U1
+IR14	SUB024	36	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV14	primera_pasada_normal	si	Primera revision normal de code-generation de U1
+IR15	SUB025	38	U1_U2	unidad	reviewer	aidlc-scoped-review	success	na	reintento_error_tecnico	no	Primer intento fallido por carrera de llamadas paralelas en recuperacion de U1
+IR16	SUB026	38	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV15	burocratica_ripple_o_reactivacion	no	Revision de recuperacion de U1 tras corregir prefijo de rutas en plan aprobado
+IR17	SUB031	54	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV16	re_revision_hallazgos_o_cambios	si	Re-revision de code-generation de U1 tras corregir prueba de accesibilidad (Redo)
+IR18	SUB033	57	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV17	re_revision_hallazgos_o_cambios	si	Re-revision de code-generation de U1 tras corregir calculo de percentiles (Redo)
+IR19	SUB034	64	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV18	primera_pasada_normal	no	Primera revision normal de las cuatro etapas de diseno de U2
+IR20	SUB035	64	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV19	primera_pasada_normal	no	Primera revision normal de las cuatro etapas de diseno de U2
+IR21	SUB036	64	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV20	primera_pasada_normal	no	Primera revision normal de las cuatro etapas de diseno de U2
+IR22	SUB037	64	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV21	primera_pasada_normal	no	Primera revision normal de las cuatro etapas de diseno de U2
+IR23	SUB039	66	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV22	burocratica_ripple_o_reactivacion	no	Re-revision de recuperacion de U1 durante construccion de U2 (misma huella)
+IR24	SUB040	69	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV23	burocratica_ripple_o_reactivacion	no	Re-revision de U1 por reformateo automatico de estilo sobre archivo compartido
+IR25	SUB041	70	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV24	burocratica_ripple_o_reactivacion	no	Re-revision de U1 por ajuste de empaquetado sobre archivo compartido
+IR26	SUB042	71	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV25	burocratica_ripple_o_reactivacion	no	Re-revision de U1 por ajuste tras prueba de humo sobre archivo compartido
+IR27	SUB043	72	U1_U2	unidad	reviewer	aidlc-scoped-review	success	na	reintento_error_tecnico	no	Primer intento fallido por carrera de llamadas paralelas en re-revision de U1
+IR28	SUB044	72	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV26	burocratica_ripple_o_reactivacion	no	Re-revision de U1 por ajuste en pruebas de infraestructura sobre archivo compartido
+IR29	SUB045	73	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV27	burocratica_ripple_o_reactivacion	no	Re-revision de U1 por ajuste del paso 7 de prueba de humo
+IR30	SUB056	78	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV28	primera_pasada_normal	si	Primera revision normal de code-generation de U2
+IR31	SUB057	83	resto	unidad	reviewer	aidlc-scoped-review	success	REV29	primera_pasada_normal	no	Primera revision normal de functional-design de U3 (NOT-READY)
+IR32	SUB058	84	resto	unidad	reviewer	aidlc-scoped-review	success	REV30	re_revision_hallazgos_o_cambios	no	Re-revision de functional-design de U3 tras corregir los 4 Major de REV29
+IR33	SUB059	89	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV31	burocratica_ripple_o_reactivacion	no	Octava revision de code-generation de U1 por recibo vencido (misma huella)
+IR34	SUB060	93	U1_U2	unidad	reviewer	aidlc-scoped-review	success	REV32	burocratica_ripple_o_reactivacion	no	Segunda revision de code-generation de U2 tras actualizar trazabilidad documental
+IR35	SUB061	105	resto	unidad	reviewer	aidlc-scoped-review	success	REV33	primera_pasada_normal	no	Primera revision normal de nfr-requirements de U3
+IR36	SUB062	115	resto	unidad	reviewer	aidlc-scoped-review	error	na	reintento_error_tecnico	no	Invocacion fallida de nfr-design de U3 por indisponibilidad temporal del modelo
+IR37	SUB063	116	resto	unidad	reviewer	aidlc-scoped-review	success	REV34	primera_pasada_normal	no	Primera revision efectiva de nfr-design de U3 tras fallo temporal (NOT-READY)
+IR38	SUB064	117	resto	unidad	reviewer	aidlc-scoped-review	success	REV35	primera_pasada_normal	no	Primera revision normal de infrastructure-design de U3
+IR39	SUB071	131	cambio_OTLP	intent	product	aidlc-product-lead-agent	success	REV36	revalidacion_global_otlp	no	Primera revalidacion global de requirements-analysis tras cambio OTLP
+IR40	SUB072	132	cambio_OTLP	intent	product	aidlc-product-lead-agent	success	REV37	re_revision_hallazgos_o_cambios	no	Re-revision de requirements-analysis en cambio OTLP tras Request Changes
+IR41	SUB073	133	cambio_OTLP	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV38	revalidacion_global_otlp	no	Primera revalidacion global de domain-design tras cambio OTLP
+IR42	SUB074	134	cambio_OTLP	intent	reviewer	aidlc-architecture-reviewer-agent	success	na	reintento_error_tecnico	no	Primer intento fallido por desajuste de carpeta en llamadas paralelas de domain-design OTLP
+IR43	SUB075	134	cambio_OTLP	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV39	re_revision_hallazgos_o_cambios	no	Re-revision de domain-design en cambio OTLP tras Request Changes (R-12 a R-16)
+IR44	SUB076	135	cambio_OTLP	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV40	revalidacion_global_otlp	no	Primera revalidacion global de units-generation tras cambio OTLP
+IR45	SUB077	136	cambio_OTLP	intent	reviewer	aidlc-architecture-reviewer-agent	success	na	reintento_error_tecnico	no	Primer intento descartado porque el conductor omitio la ruta de salida
+IR46	SUB078	136	cambio_OTLP	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV41	re_revision_hallazgos_o_cambios	no	Re-revision de units-generation en cambio OTLP tras Request Changes
+IR47	SUB079	141	cambio_OTLP	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV42	revalidacion_global_otlp	no	Primera revalidacion global de contract-design tras cambio OTLP
+IR48	SUB080	143	cambio_OTLP	intent	reviewer	aidlc-architecture-reviewer-agent	success	REV43	re_revision_hallazgos_o_cambios	no	Re-revision de contract-design en cambio OTLP tras Request Changes
+IR49	SUB081	169	cambio_OTLP	unidad	reviewer	aidlc-architecture-reviewer-agent	success	REV44	burocratica_ripple_o_reactivacion	no	Re-evaluacion forzada de functional-design de U1 al reactivar revisores globales
+IR50	SUB083	178	cambio_OTLP	unidad	reviewer	aidlc-scoped-review	error	na	burocratica_ripple_o_reactivacion	no	Intento abortado en Haiku low para sortear revisiones atrasadas de U1/U2
